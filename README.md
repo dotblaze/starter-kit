@@ -64,6 +64,48 @@ Keep `APP_URL` in `.env` equal to the application's URL so that emailed links po
 
 For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once and watches the Tailwind stylesheet. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
 
+## Docker
+
+With Docker Engine/Desktop and Docker Compose **2.24+**, you can run the application without installing .NET or Node.js:
+
+```shell
+docker compose up --build -d
+```
+
+Open **http://localhost:5000**. Compose applies pending migrations before starting the server. The image builds the frontend assets and .NET application in separate stages, and runs as the non-root `app` user.
+
+SQLite data is stored in the `database` named volume. Uploaded files and Data Protection keys (used by authentication, CSRF, and signed links) are stored in the `storage` named volume. Both survive container recreation and `docker compose down`.
+
+The `.env` file is optional and is passed to the container at runtime; it is excluded from the image. To use a different host port, set both values in `.env`:
+
+```ini
+APP_PORT=8080
+APP_URL=http://localhost:8080
+```
+
+Email uses the `log` mailer by default. View verification and password-reset links with:
+
+```shell
+docker compose logs -f app
+```
+
+Run application commands and stop the application:
+
+```shell
+docker compose exec app dotnet BladeStarterKit.dll db:check
+docker compose down
+```
+
+For a generated `MyApp`, the DLL is `MyApp.dll`. `docker compose down -v` also deletes the database and storage volumes.
+
+To build only the runtime image:
+
+```shell
+docker build -t dotblaze-blade .
+```
+
+When running this image outside Compose, mount `/app/database` and `/app/storage`, provide `APP_URL`, and run `dotnet BladeStarterKit.dll migrate` before serving traffic on container port `8080`.
+
 ## Email
 
 To deliver actual mail, set `default` to `smtp` in `config/mail.json`. Set the SMTP port, encryption, and sender there, and put `MAIL_HOST`, `MAIL_USERNAME`, and `MAIL_PASSWORD` in `.env`.

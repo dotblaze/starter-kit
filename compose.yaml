@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-5000}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      APP_URL: "${APP_URL:-http://localhost:5000}"
+    command:
+      - /bin/sh
+      - -c
+      - dotnet BladeStarterKit.dll migrate && exec dotnet BladeStarterKit.dll
+    volumes:
+      - database:/app/database
+      - storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  database:
+  storage:
