@@ -1,3 +1,5 @@
+using BladeStarterKit.Middleware;
+
 namespace BladeStarterKit.Providers;
 
 public class AppServiceProvider : Provider
@@ -9,6 +11,6 @@ public class AppServiceProvider : Provider
 
     public override void Boot(WebApplication app)
     {
-        // Runs after all services are registered (event listeners, route middleware aliases, ...).
+        Route.AliasMiddleware<AddRequestId>("request-id");
     }
 }

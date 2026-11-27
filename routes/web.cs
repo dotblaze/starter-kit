@@ -7,7 +7,7 @@ public static class Web
 {
     public static void Map()
     {
-        Route.Get<HomeController>("/", c => c.Index).Name("home");
+        Route.Get<HomeController>("/", c => c.Index).Name("home").Middleware("request-id");
         Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified");
         Route.Middleware("auth").Group(() =>
         {
