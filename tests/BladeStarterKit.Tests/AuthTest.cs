@@ -7,10 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BladeStarterKit.Tests;
 
+[Collection("app")]
 public class AuthTest(StarterApp app) : IClassFixture<StarterApp>
 {
     [Theory]
-    [InlineData("/", "Your next application starts here.")]
+    [InlineData("/", "Let's get started")]
     [InlineData("/login", "Log in")]
     [InlineData("/register", "Register")]
     [InlineData("/forgot-password", "Forgot your password?")]
@@ -194,6 +195,9 @@ public class StarterApp : TestApp<Program>, IAsyncLifetime
         ["Name"] = "Test User", ["Email"] = email, ["Password"] = "password123", ["PasswordConfirmation"] = "password123",
     };
 }
+
+[CollectionDefinition("app", DisableParallelization = true)]
+public class AppCollection;
 
 public static class BrowserExtensions
 {

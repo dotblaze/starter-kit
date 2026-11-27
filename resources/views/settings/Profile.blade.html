@@ -1,0 +1,41 @@
+@model User
+@extends('layouts.settings')
+
+@section('settings')
+    <section>
+        <h2 class="text-base font-medium">Profile information</h2>
+        <p class="mt-1 text-muted">Update your name and email address</p>
+        <form method="post" action="{{ Route("profile.update") }}" class="mt-6 space-y-5">
+            @csrf
+            @method('PATCH')
+            @include('_Field', ("Name", "Name", "text", Model.Name, "name"))
+            @include('_Field', ("Email", "Email", "email", Model.Email, "email"))
+            @if (!Model.HasVerifiedEmail())
+                <p class="text-sm text-muted">Your email address is unverified. <a href="{{ Route("verification.notice") }}" class="text-link">Verify your email address.</a></p>
+            @endif
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </section>
+    <section class="mt-10" x-data x-init="{{ Error("DeletePassword") is not null ? "$refs.deleteDialog.showModal()" : "" }}">
+        <h2 class="text-base font-medium">Delete account</h2>
+        <p class="mt-1 text-muted">Delete your account and its associated data</p>
+        <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
+            <p class="font-medium text-red-800 dark:text-red-300">Please proceed with caution</p>
+            <p class="mt-1 text-sm text-red-700 dark:text-red-400">This cannot be undone. Your account will be permanently deleted.</p>
+            <button type="button" class="btn btn-danger mt-4" x-on:click="$refs.deleteDialog.showModal()">Delete account</button>
+        </div>
+        <dialog x-ref="deleteDialog" aria-labelledby="delete-title" aria-describedby="delete-description" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-default p-6 shadow-xl">
+            <h2 id="delete-title" class="text-lg font-semibold">Are you sure you want to delete your account?</h2>
+            <p id="delete-description" class="mt-2 text-sm text-muted">Enter your password to confirm. Your account and its associated data will be permanently deleted.</p>
+            <form method="post" action="{{ Route("profile.destroy") }}" class="mt-6 space-y-5">
+                @csrf
+                @method('DELETE')
+                @include('_Field', ("DeletePassword", "Password", "password", (string?)null, "current-password"))
+                <div class="flex flex-wrap justify-end gap-3">
+                    <button type="button" class="btn" x-on:click="$refs.deleteDialog.close()">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete account</button>
+                </div>
+            </form>
+        </dialog>
+    </section>
+@endsection

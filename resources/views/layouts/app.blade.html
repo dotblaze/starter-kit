@@ -1,47 +1,57 @@
-<!DOCTYPE html>
-<html lang="{{ Lang.Locale }}">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {{-- Blade views set the title with @section('title', ...); Razor views with ViewData["Title"]. --}}
-    <title>@yield('title', ViewData["Title"]) · {{ Config.Get<string>("app.name") }}</title>
-    <link rel="stylesheet" href="~/build/app.css" asp-append-version="true" />
-    {{ Live.Scripts() }}
-    <script defer src="~/build/alpine.js" asp-append-version="true"></script>
-</head>
-<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
-    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-4">Skip to content</a>
-    <header class="border-b border-gray-200 bg-white">
-        <nav aria-label="Main navigation" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-            <a href="{{ Route("home") }}" class="font-semibold tracking-tight">{{ Config.Get<string>("app.name") }}</a>
-            <div class="flex items-center gap-4 text-sm">
-                @auth
-                    <a href="{{ Route("dashboard") }}" class="text-gray-600 hover:text-indigo-700">Dashboard</a>
-                    <form method="post" action="{{ Route("logout") }}">
-                        @csrf
-                        <button type="submit" class="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900">Log out</button>
-                    </form>
-                @else
-                    <a href="{{ Route("login") }}" class="text-gray-600 hover:text-indigo-700">Log in</a>
-                    <a href="{{ Route("register") }}" class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Register</a>
-                @endauth
+@extends('layouts.base')
+
+@section('title')
+    @yield('title')
+@endsection
+
+@section('body')
+    <div x-data="{ sidebarOpen: false }" x-on:keydown.escape.window="sidebarOpen = false; $refs.sidebarToggle.focus()" class="min-h-screen">
+        <div x-cloak x-show="sidebarOpen" class="fixed inset-0 z-30 bg-black/40 md:hidden" x-on:click="sidebarOpen = false"></div>
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-default subtle p-3 md:flex" x-bind:class="{ '!flex': sidebarOpen }">
+            <div class="mb-7 flex items-center justify-between px-2 pt-2">
+                <a href="{{ Route("dashboard") }}" class="flex items-center gap-2.5">
+                    <img src="~/logo.svg" alt="" width="34" height="34" class="brand-icon rounded-lg" />
+                    <span class="leading-tight"><span class="block font-semibold">DotBlaze</span><span class="text-xs text-muted">Starter Kit</span></span>
+                </a>
+                <button type="button" aria-label="Close sidebar" class="rounded p-2 md:hidden" x-on:click="sidebarOpen = false; $refs.sidebarToggle.focus()">@include('_Icon', "close")</button>
             </div>
-        </nav>
-    </header>
-    <main id="content" tabindex="-1" class="mx-auto max-w-5xl px-6 py-10">
-        @if (TempData["status"] is string status)
-            <div role="status" class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900" x-data="{ visible: true }" x-show="visible">
-                <div class="flex items-start justify-between gap-4">
-                    <span>{{ status }}</span>
-                    <button type="button" aria-label="Dismiss notification" class="cursor-pointer font-medium underline" x-on:click="visible = false">Dismiss</button>
+            <nav aria-label="Platform" class="space-y-1">
+                <p class="mb-2 px-3 text-xs font-medium text-muted">Platform</p>
+                <a href="{{ Route("dashboard") }}" class="sidebar-link {{ Context.Request.Path == "/dashboard" ? "is-active" : "" }}" aria-current="{{ Context.Request.Path == "/dashboard" ? "page" : "false" }}">
+                    @include('_Icon', "home") Dashboard
+                </a>
+            </nav>
+            <div class="mt-auto space-y-1 pt-8">
+                <a href="https://github.com/dotblaze/starter-kit-blade" class="sidebar-link">@include('_Icon', "folder") Repository</a>
+                <a href="https://dotblaze.github.io/docs/documentation" class="sidebar-link">@include('_Icon', "book") Documentation</a>
+                <div class="relative pt-3" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false; $refs.accountToggle.focus()">
+                    <button type="button" x-ref="accountToggle" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="account-menu" class="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5">
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-default bg-black/5 text-xs font-medium dark:bg-white/10">{{ string.Concat(Auth.User<User>()!.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0]))) }}</span>
+                        <span class="min-w-0 flex-1 truncate font-medium">{{ Auth.User<User>()!.Name }}</span>
+                        @include('_Icon', "chevrons")
+                    </button>
+                    <div id="account-menu" x-cloak x-show="open" class="account-menu">
+                        <div class="border-b border-default px-3 py-2">
+                            <p class="truncate font-medium">{{ Auth.User<User>()!.Name }}</p>
+                            <p class="truncate text-xs text-muted">{{ Auth.User<User>()!.Email }}</p>
+                        </div>
+                        <a href="{{ Route("profile.edit") }}" class="sidebar-link mt-1">@include('_Icon', "settings") Settings</a>
+                        <form method="post" action="{{ Route("logout") }}">
+                            @csrf
+                            <button type="submit" class="sidebar-link w-full">@include('_Icon', "logout") Log out</button>
+                        </form>
+                    </div>
                 </div>
             </div>
-        @endif
-        @yield('content')
-    </main>
-    <footer class="mx-auto max-w-5xl px-6 pb-8 text-sm text-gray-500">
-        Built with <a href="https://github.com/dotblaze/framework" class="underline hover:text-gray-900">DotBlaze</a>.
-    </footer>
-    @stack('scripts')
-</body>
-</html>
+        </aside>
+        <div class="md:pl-64">
+            <header class="flex h-16 items-center gap-3 border-b border-default px-5 md:px-8">
+                <button type="button" x-ref="sidebarToggle" x-on:click="sidebarOpen = !sidebarOpen" x-bind:aria-expanded="sidebarOpen" aria-controls="sidebar" aria-label="Toggle sidebar" class="rounded p-1.5 md:hidden">@include('_Icon', "panel")</button>
+                <span class="text-muted">{{ Context.Request.Path.StartsWithSegments("/settings") ? "Settings" : "Dashboard" }}</span>
+            </header>
+            <main id="content" tabindex="-1" class="p-5 md:p-8">
+                @yield('content')
+            </main>
+        </div>
+    </div>
+@endsection

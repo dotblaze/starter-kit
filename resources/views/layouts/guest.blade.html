@@ -1,11 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.base')
 
 @section('title')
     @yield('title')
 @endsection
 
-@section('content')
-    <div class="mx-auto max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        @yield('form')
-    </div>
+@section('body')
+    <main id="content" tabindex="-1" class="auth-background flex min-h-screen flex-col items-center justify-center px-5 py-12 sm:py-16">
+        <a href="{{ Route("home") }}" aria-label="DotBlaze home" class="mb-8">
+            <img src="~/logo.svg" alt="DotBlaze" width="64" height="64" class="brand-icon size-16" />
+        </a>
+        <div class="w-full max-w-md rounded-xl border border-default surface px-6 py-7 shadow-sm sm:px-8">
+            @include('_Status')
+            @yield('form')
+            @auth
+                <form method="post" action="{{ Route("logout") }}" class="mt-6 text-center">
+                    @csrf
+                    <button type="submit" class="text-link text-sm">Log out</button>
+                </form>
+            @endauth
+        </div>
+    </main>
 @endsection

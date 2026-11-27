@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 380" fill="none">
+  <defs>
+    <g id="mark" stroke="#1c1917" stroke-width="1.25" stroke-linejoin="round">
+      <path d="m97 36 153 153-35 35L62 71Z"/>
+      <path d="m168 26 87 87-25 25-87-87Z"/>
+      <path d="m52 116 87 87-25 25-87-87Z"/>
+      <circle cx="305" cy="265" r="73"/>
+    </g>
+    <clipPath id="top"><circle cx="305" cy="265" r="73"/></clipPath>
+  </defs>
+  <path d="M0 354h540M21 0l380 380M117 0l380 380" stroke="#f4b8be" stroke-width="1"/>
+  <g transform="translate(26 68)" fill="#18181b"><use href="#mark"/></g>
+  <g transform="translate(20 49)" fill="#ffbd00"><use href="#mark"/></g>
+  <g transform="translate(13 30)" fill="#ffc969"><use href="#mark"/></g>
+  <g transform="translate(7 14)" fill="#ff9163"><use href="#mark"/></g>
+  <g fill="#ffcbd3"><use href="#mark"/></g>
+  <path d="m97 36 26 68M62 71l26 68M250 189l26 68M215 224l26 68M168 26l26 68M143 51l26 68M255 113l26 68M230 138l26 68M52 116l26 68M27 141l26 68M139 203l26 68M114 228l26 68" stroke="#1c1917" stroke-width="1.25"/>
+  <g clip-path="url(#top)" stroke="#f36c84" stroke-width="1.2">
+    <path d="M218 235h180M218 265h180M218 295h180M275 175v180M305 175v180M335 175v180"/>
+    <circle cx="305" cy="265" r="48"/>
+    <circle cx="305" cy="265" r="22"/>
+  </g>
+  <path d="M378 265c13 19 21 42 26 68M232 265c4 26 13 48 26 68M305 338l26 42" stroke="#1c1917" stroke-width="1.25"/>
+  <path d="m97 36 153 153-35 35L62 71Z" fill="#ffabbc" fill-opacity=".35" stroke="#f36c84" stroke-width="1.2"/>
+  <path d="m109 49-35 35m59-11-35 35m59-11-35 35m59-11-35 35m59-11-35 35m59-11-35 35" stroke="#f36c84"/>
+</svg>

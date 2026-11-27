@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ Lang.Locale }}">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@yield('title', ViewData["Title"]) · {{ Config.Get<string>("app.name") }}</title>
+    <link rel="icon" type="image/svg+xml" href="~/logo.svg" />
+    <script src="~/js/appearance.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/build/app.css" asp-append-version="true" />
+    {{ Live.Scripts() }}
+    <script defer src="~/build/alpine.js" asp-append-version="true"></script>
+</head>
+<body class="min-h-screen font-sans text-sm antialiased">
+    <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:p-3 surface">Skip to content</a>
+    @yield('body')
+    @stack('scripts')
+</body>
+</html>

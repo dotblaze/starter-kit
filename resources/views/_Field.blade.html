@@ -6,8 +6,8 @@
            autocomplete="{{ Model.Autocomplete }}" required
            aria-invalid="{{ Error(Model.Name) is not null ? "true" : "false" }}"
            aria-describedby="{{ Model.Name }}-error"
-           class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 shadow-sm" />
-    <span id="{{ Model.Name }}-error" class="mt-1 block text-sm text-red-700">
+           class="form-input" />
+    <span id="{{ Model.Name }}-error" class="field-error">
     @error(Model.Name)
         {{ message }}
     @enderror

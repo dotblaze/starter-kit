@@ -1,37 +1,51 @@
 @model string
-@extends('layouts.app')
+@extends('layouts.base')
 
 @section('title', 'Welcome')
 
-@section('content')
-    <section class="py-10 sm:py-16">
-        <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-indigo-700">DotBlaze · Blade starter kit</p>
-        <h1 class="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">Your next application starts here.</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
-            A simple foundation for {{ Model }}, with server-rendered Blade views,
-            Tailwind CSS, Alpine.js, and authentication ready to use.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-4">
+@section('body')
+    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-6 sm:px-8">
+        <nav aria-label="Main navigation" class="flex justify-end gap-2">
             @auth
-                <a href="{{ Route("dashboard") }}" class="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">Open dashboard</a>
+                <a href="{{ Route("dashboard") }}" class="btn">Dashboard</a>
             @else
-                <a href="{{ Route("register") }}" class="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">Create an account</a>
-                <a href="{{ Route("login") }}" class="rounded-lg border border-gray-300 bg-white px-5 py-3 font-medium hover:bg-gray-100">Log in</a>
+                <a href="{{ Route("login") }}" class="btn border-transparent">Log in</a>
+                <a href="{{ Route("register") }}" class="btn">Register</a>
             @endauth
-        </div>
-    </section>
-    <div class="grid gap-6 sm:grid-cols-3">
-        <section class="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 class="font-semibold">Authentication included</h2>
-            <p class="mt-2 text-sm leading-6 text-gray-600">Registration, email verification, password resets, and remembered sessions.</p>
-        </section>
-        <section class="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 class="font-semibold">Blade, with C#</h2>
-            <p class="mt-2 text-sm leading-6 text-gray-600">Familiar templates and expressive controllers, powered by ASP.NET Core.</p>
-        </section>
-        <section class="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 class="font-semibold">Make it yours</h2>
-            <p class="mt-2 text-sm leading-6 text-gray-600">Start with your dashboard and build your own features in conventional folders.</p>
-        </section>
+        </nav>
+        <main id="content" tabindex="-1" class="flex flex-1 flex-col justify-center py-12 sm:py-16">
+            @include('_Status')
+            <div class="grid overflow-hidden rounded-lg border border-default shadow-xs lg:grid-cols-2">
+                <section class="flex flex-col justify-center px-8 py-12 sm:px-14 sm:py-16">
+                    <h1 class="text-base font-medium">Let's get started</h1>
+                    <p class="mt-1 leading-6 text-muted">Build something great with DotBlaze.<br />We suggest starting with the following.</p>
+                    <ul class="my-7">
+                        <li class="relative flex items-center gap-4 py-2 before:absolute before:top-7 before:bottom-0 before:left-[7px] before:border-l before:border-default">
+                            <span class="relative flex size-4 shrink-0 items-center justify-center rounded-full border border-default surface shadow-xs"><span class="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></span></span>
+                            <span>Read the <a href="https://dotblaze.github.io/docs/documentation" class="inline-flex items-center gap-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#ff7557]">Documentation @include('_Icon', "arrow")</a></span>
+                        </li>
+                        <li class="relative flex items-center gap-4 py-2 before:absolute before:top-0 before:left-[7px] before:h-3 before:border-l before:border-default">
+                            <span class="relative flex size-4 shrink-0 items-center justify-center rounded-full border border-default surface shadow-xs"><span class="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></span></span>
+                            <span>Explore the <a href="https://dotblaze.github.io/docs/installation" class="inline-flex items-center gap-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#ff7557]">Getting started guide @include('_Icon', "arrow")</a></span>
+                        </li>
+                    </ul>
+                    <div>
+                        @auth
+                            <a href="{{ Route("dashboard") }}" class="btn btn-primary">Open dashboard</a>
+                        @else
+                            <a href="{{ Route("register") }}" class="btn btn-primary">Start building</a>
+                        @endauth
+                    </div>
+                </section>
+                <div class="relative order-first min-h-72 overflow-hidden border-b border-default bg-[#fff2f2] lg:order-last lg:min-h-[440px] lg:border-b-0 lg:border-l dark:bg-[#260a0a]">
+                    <div class="relative z-10 flex items-center gap-3 px-8 pt-8 sm:px-10 sm:pt-10">
+                        <img src="~/logo.svg" alt="" width="40" height="40" class="size-10" />
+                        <span class="text-4xl font-semibold tracking-tighter text-[#f53003] sm:text-5xl dark:text-[#ff7557]">DotBlaze</span>
+                    </div>
+                    <img src="~/images/welcome.svg" alt="A geometric illustration of the DotBlaze mark in coral, pink, and amber" width="540" height="380" class="mx-auto -mt-1 w-full max-w-lg lg:absolute lg:inset-x-0 lg:bottom-0" />
+                </div>
+            </div>
+            <p class="mt-5 text-center text-xs text-muted">The familiarity of Blade. The power of .NET.</p>
+        </main>
     </div>
 @endsection

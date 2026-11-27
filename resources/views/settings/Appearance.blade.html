@@ -1,0 +1,14 @@
+@extends('layouts.settings')
+
+@section('settings')
+    <section>
+        <h2 class="text-base font-medium">Appearance</h2>
+        <p class="mt-1 text-muted">Update the appearance settings for your account</p>
+        <div x-data class="mt-6 inline-flex gap-1 rounded-lg p-1 subtle" role="group" aria-label="Color theme">
+            <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'light'" x-on:click="$store.appearance.set('light')">@include('_Icon', "sun") Light</button>
+            <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'dark'" x-on:click="$store.appearance.set('dark')">@include('_Icon', "moon") Dark</button>
+            <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'system'" x-on:click="$store.appearance.set('system')">@include('_Icon', "monitor") System</button>
+        </div>
+        <p class="mt-4 text-xs text-muted">Your preference is saved in this browser.</p>
+    </section>
+@endsection

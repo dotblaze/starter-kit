@@ -4,10 +4,12 @@ A ready-to-customize [DotBlaze](https://dotblaze.github.io) application with **B
 
 ## Included
 
-- Welcome page and responsive layouts with keyboard focus styles, labelled forms, and flash messages.
+- Laravel-inspired welcome page, centered authentication forms, and a responsive sidebar with DotBlaze branding.
+- Neutral light/dark themes with a persistent Light, Dark, or System appearance preference.
 - Registration, login, remember me, and POST-only logout.
 - Password reset by email, signed email verification links, and password confirmation.
 - A dashboard protected by the `auth` and `verified` middleware.
+- Profile and email updates, password changes, and password-confirmed account deletion under `/settings/profile`.
 - CSRF protection, server-side validation, and login/verification throttling.
 - SQLite migrations, HTTP integration tests, and GitHub Actions CI.
 
@@ -81,7 +83,10 @@ The provided SMTP settings target a local mail catcher on port `1025`. See the f
 | `resources/views/layouts` | Shared application and authentication layouts |
 | `resources/views/auth` | Authentication pages |
 | `resources/views/dashboard/Index.blade.html` | Your dashboard |
+| `resources/views/settings` | Profile, password, and appearance pages |
 | `resources/css/app.css` | Tailwind entry point |
+| `wwwroot/logo.svg`, `wwwroot/images/welcome.svg` | DotBlaze branding and welcome illustration |
+| `wwwroot/js/appearance.js` | Browser-local theme preference |
 | `database/migrations` | Database schema |
 
 Blade expressions use C#, for example `{{ Model.Name }}`. `_ViewImports.cshtml` and `_ViewStart.cshtml` are Razor configuration files; the pages themselves are Blade.
@@ -96,11 +101,14 @@ From the repository clone:
 
 ```shell
 dotnet test BladeStarterKit.slnx
+node --test tests/appearance.test.mjs
 ```
 
 For a generated `MyApp`, run `dotnet test MyApp.slnx`.
 
-Tests use a separate temporary SQLite database and the in-memory mail transport. They exercise real forms and CSRF tokens, registration, verification, redirects, login/logout, throttling, password resets, and validation. CI also generates and tests a renamed application.
+Tests use a separate temporary SQLite database and the in-memory mail transport. They exercise real forms and CSRF tokens, registration, verification, redirects, login/logout, throttling, password resets, profile/password changes, account deletion, and validation. The Node tests check theme persistence and system preference changes. CI also generates and tests a renamed application.
+
+Changing the account email requires verification again before returning to the dashboard. Settings remain accessible while the new address is unverified. Account deletion removes the user, their API tokens, database notifications, and password-reset token; extend `SettingsController.Destroy` when adding your own user-owned data.
 
 ## Production
 
