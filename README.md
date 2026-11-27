@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://github.com/dotblaze/framework) application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -66,7 +66,7 @@ For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once
 
 To deliver actual mail, set `default` to `smtp` in `config/mail.json`. Set the SMTP port, encryption, and sender there, and put `MAIL_HOST`, `MAIL_USERNAME`, and `MAIL_PASSWORD` in `.env`.
 
-The provided SMTP settings target a local mail catcher on port `1025`. See the framework's [mail documentation](https://github.com/dotblaze/framework/blob/main/docs/mail.md) for production configuration.
+The provided SMTP settings target a local mail catcher on port `1025`. See the framework's [mail documentation](https://dotblaze.github.io/docs/mail) for production configuration.
 
 ## Customize
 
@@ -88,7 +88,7 @@ Blade expressions use C#, for example `{{ Model.Name }}`. `_ViewImports.cshtml` 
 
 Post-login redirects target `/dashboard`. If you change it, update `config/auth.json` and the redirect destinations in the authentication controllers.
 
-The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/services.json`; two-factor enrollment/settings UI is not included. See [Socialite](https://github.com/dotblaze/framework/blob/main/docs/socialite.md) and [two-factor authentication](https://github.com/dotblaze/framework/blob/main/docs/two-factor.md).
+The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/services.json`; two-factor enrollment/settings UI is not included. See [Socialite](https://dotblaze.github.io/docs/socialite) and [two-factor authentication](https://dotblaze.github.io/docs/two-factor).
 
 ## Tests
 
@@ -110,4 +110,4 @@ npm run build
 dotnet publish BladeStarterKit.csproj -c Release -o ./publish
 ```
 
-Use your generated project name if different. Configure the production URL, SMTP delivery, database, and persistent Data Protection keys before deployment. See [DotBlaze deployment](https://github.com/dotblaze/framework/blob/main/docs/deployment.md).
+Use your generated project name if different. Configure the production URL, SMTP delivery, database, and persistent Data Protection keys before deployment. See [DotBlaze deployment](https://dotblaze.github.io/docs/deployment).
