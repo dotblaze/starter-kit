@@ -164,6 +164,22 @@ curl -i http://localhost:5000/
 
 On PowerShell, use `curl.exe`. See [custom middleware](https://dotblaze.github.io/docs/middleware) for route groups and parameterized middleware.
 
+## Custom error pages
+
+Browser requests use branded Blade pages for **401, 403, 404, 419, 429, 500, and 503**, with a generic fallback for other HTTP errors. Edit the matching file in `resources/views/errors` to change its message; `errors/Status.blade.html` controls the shared layout.
+
+`RenderErrorPages` is registered as a global startup filter in `AppServiceProvider`, so it also handles errors returned before a controller runs (including CSRF failures, throttling, and maintenance mode). It keeps the original HTTP status and headers such as `Retry-After`, and includes a request ID for troubleshooting. Successful responses and downloads stream normally.
+
+API routes under `/api`, requests asking for JSON, and structured response bodies keep their original responses. The 500 responses in **Development** and **Testing** keep the framework's debugging behavior. In **Production**, visitors see a generic 500 page while exception details remain in the server logs. The error views don't depend on authentication or database queries.
+
+To try the 404 page, visit an unknown URL. To try the production maintenance page:
+
+```shell
+docker compose exec app dotnet BladeStarterKit.dll down --retry=60
+# Visit http://localhost:5000
+docker compose exec app dotnet BladeStarterKit.dll up
+```
+
 ## Tests
 
 From the repository clone:

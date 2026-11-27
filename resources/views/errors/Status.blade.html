@@ -1,0 +1,28 @@
+@model (int StatusCode, string Title, string Message, string RequestId)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{{ Model.StatusCode }} · {{ Model.Title }} · DotBlaze</title>
+    <link rel="icon" type="image/svg+xml" href="~/logo.svg" />
+    <script src="~/js/appearance.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/build/app.css" asp-append-version="true" />
+</head>
+<body class="auth-background min-h-screen font-sans text-sm antialiased">
+    <main class="flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
+        <a href="~/" aria-label="DotBlaze home" class="mb-10">
+            <img src="~/logo.svg" alt="DotBlaze" width="48" height="48" class="brand-icon size-12" />
+        </a>
+        <p class="text-8xl font-semibold tracking-tighter text-muted sm:text-9xl">{{ Model.StatusCode }}</p>
+        <h1 class="mt-6 text-2xl font-semibold tracking-tight">{{ Model.Title }}</h1>
+        <p class="mt-3 max-w-md leading-6 text-muted">{{ Model.Message }}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="~/" class="btn btn-primary">Go home</a>
+            <a href="https://dotblaze.github.io/docs/documentation" class="btn surface">Documentation</a>
+        </div>
+        <p class="mt-10 max-w-full break-all text-xs text-muted">Request ID: <code>{{ Model.RequestId }}</code></p>
+    </main>
+</body>
+</html>

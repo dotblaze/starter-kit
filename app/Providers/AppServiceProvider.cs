@@ -6,7 +6,7 @@ public class AppServiceProvider : Provider
 {
     public override void Register(IServiceCollection services, IConfiguration config)
     {
-        // Register application services here.
+        services.AddSingleton<IStartupFilter, RenderErrorPages>();
     }
 
     public override void Boot(WebApplication app)
