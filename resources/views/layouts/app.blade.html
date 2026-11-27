@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ Lang.Locale }}">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {{-- Blade views set the title with @section('title', ...); Razor views with ViewData["Title"]. --}}
+    <title>@yield('title', ViewData["Title"]) · {{ Config.Get<string>("app.name") }}</title>
+    <link rel="stylesheet" href="~/build/app.css" asp-append-version="true" />
+    {{ Live.Scripts() }}
+    <script defer src="~/build/alpine.js" asp-append-version="true"></script>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-4">Skip to content</a>
+    <header class="border-b border-gray-200 bg-white">
+        <nav aria-label="Main navigation" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <a href="{{ Route("home") }}" class="font-semibold tracking-tight">{{ Config.Get<string>("app.name") }}</a>
+            <div class="flex items-center gap-4 text-sm">
+                @auth
+                    <a href="{{ Route("dashboard") }}" class="text-gray-600 hover:text-indigo-700">Dashboard</a>
+                    <form method="post" action="{{ Route("logout") }}">
+                        @csrf
+                        <button type="submit" class="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900">Log out</button>
+                    </form>
+                @else
+                    <a href="{{ Route("login") }}" class="text-gray-600 hover:text-indigo-700">Log in</a>
+                    <a href="{{ Route("register") }}" class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Register</a>
+                @endauth
+            </div>
+        </nav>
+    </header>
+    <main id="content" tabindex="-1" class="mx-auto max-w-5xl px-6 py-10">
+        @if (TempData["status"] is string status)
+            <div role="status" class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900" x-data="{ visible: true }" x-show="visible">
+                <div class="flex items-start justify-between gap-4">
+                    <span>{{ status }}</span>
+                    <button type="button" aria-label="Dismiss notification" class="cursor-pointer font-medium underline" x-on:click="visible = false">Dismiss</button>
+                </div>
+            </div>
+        @endif
+        @yield('content')
+    </main>
+    <footer class="mx-auto max-w-5xl px-6 pb-8 text-sm text-gray-500">
+        Built with <a href="https://github.com/dotblaze/framework" class="underline hover:text-gray-900">DotBlaze</a>.
+    </footer>
+    @stack('scripts')
+</body>
+</html>

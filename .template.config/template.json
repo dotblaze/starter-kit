@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "DotBlaze",
+  "classifications": ["Web", "MVC", "DotBlaze", "Blade"],
+  "identity": "DotBlaze.StarterKit.Blade",
+  "name": "DotBlaze Blade Starter Kit",
+  "shortName": "dotblaze-blade",
+  "sourceName": "BladeStarterKit",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            ".git/**",
+            ".template.config/**",
+            "**/bin/**",
+            "**/obj/**",
+            "node_modules/**",
+            "wwwroot/build/**",
+            "**/*.db",
+            "**/*.db-shm",
+            "**/*.db-wal",
+            "**/*.db-journal",
+            "storage/**",
+            "publish/**",
+            "**/TestResults/**",
+            ".env"
+          ]
+        }
+      ]
+    }
+  ]
+}

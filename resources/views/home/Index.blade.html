@@ -1,0 +1,37 @@
+@model string
+@extends('layouts.app')
+
+@section('title', 'Welcome')
+
+@section('content')
+    <section class="py-10 sm:py-16">
+        <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-indigo-700">DotBlaze · Blade starter kit</p>
+        <h1 class="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">Your next application starts here.</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
+            A simple foundation for {{ Model }}, with server-rendered Blade views,
+            Tailwind CSS, Alpine.js, and authentication ready to use.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+            @auth
+                <a href="{{ Route("dashboard") }}" class="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">Open dashboard</a>
+            @else
+                <a href="{{ Route("register") }}" class="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">Create an account</a>
+                <a href="{{ Route("login") }}" class="rounded-lg border border-gray-300 bg-white px-5 py-3 font-medium hover:bg-gray-100">Log in</a>
+            @endauth
+        </div>
+    </section>
+    <div class="grid gap-6 sm:grid-cols-3">
+        <section class="rounded-xl border border-gray-200 bg-white p-6">
+            <h2 class="font-semibold">Authentication included</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-600">Registration, email verification, password resets, and remembered sessions.</p>
+        </section>
+        <section class="rounded-xl border border-gray-200 bg-white p-6">
+            <h2 class="font-semibold">Blade, with C#</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-600">Familiar templates and expressive controllers, powered by ASP.NET Core.</p>
+        </section>
+        <section class="rounded-xl border border-gray-200 bg-white p-6">
+            <h2 class="font-semibold">Make it yours</h2>
+            <p class="mt-2 text-sm leading-6 text-gray-600">Start with your dashboard and build your own features in conventional folders.</p>
+        </section>
+    </div>
+@endsection

@@ -1,0 +1,15 @@
+@model (string Name, string Label, string Type, string? Value, string Autocomplete)
+<div>
+    <label for="{{ Model.Name }}" class="block text-sm font-medium">{{ Model.Label }}</label>
+    <input id="{{ Model.Name }}" type="{{ Model.Type }}" name="{{ Model.Name }}"
+           value="{{ Model.Type == "password" ? "" : Old(Model.Name) ?? Model.Value }}"
+           autocomplete="{{ Model.Autocomplete }}" required
+           aria-invalid="{{ Error(Model.Name) is not null ? "true" : "false" }}"
+           aria-describedby="{{ Model.Name }}-error"
+           class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 shadow-sm" />
+    <span id="{{ Model.Name }}-error" class="mt-1 block text-sm text-red-700">
+    @error(Model.Name)
+        {{ message }}
+    @enderror
+    </span>
+</div>

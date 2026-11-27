@@ -1,0 +1,16 @@
+@extends('layouts.guest')
+
+@section('title', 'Register')
+
+@section('form')
+    <h1 class="mb-6 text-2xl font-bold">Register</h1>
+    <form method="post" action="{{ Route('register') }}" class="space-y-4">
+        @csrf
+        @include('_Field', ("Name", "Name", "text", (string?)null, "name"))
+        @include('_Field', ("Email", "Email", "email", (string?)null, "username"))
+        @include('_Field', ("Password", "Password", "password", (string?)null, "new-password"))
+        @include('_Field', ("PasswordConfirmation", "Confirm password", "password", (string?)null, "new-password"))
+        <button type="submit" class="rounded bg-indigo-600 px-4 py-2 text-white">Register</button>
+    </form>
+    <p class="mt-6 text-sm text-gray-600">Already registered? <a href="{{ Route("login") }}" class="font-medium text-indigo-700 underline">Log in</a></p>
+@endsection
