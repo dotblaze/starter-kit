@@ -8,6 +8,9 @@ public static class ConsoleRoutes
 {
     public static void Map()
     {
+        Artisan.Command("inspire", (ClosureCommand command) => command.Comment(Inspiring.Quote()))
+            .Purpose("Display an inspiring quote");
+
         Schedule.Command("queue:prune-batches --hours=48").Daily();
 
         // Schedule.Command("emails:send").DailyAt("13:00");

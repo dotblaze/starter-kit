@@ -61,6 +61,71 @@ This renames the project, namespaces, solution, and tests to `MyApp`. It exclude
 
 Alternatively, use GitHub's **Use this template** button or work directly in the clone. Its project name is `StarterKit`.
 
+## How to upgrade
+
+Run the following commands from your application's directory to install the latest stable releases. First check the release notes for compatibility requirements and breaking changes.
+
+### 1. Stop the application
+
+Press **Ctrl+C** in the terminal running `dotblaze serve` or `dotnet run`. Stop any separate queue workers too, so build output is not locked. Back up your database before any schema changes required by the release.
+
+### 2. Upgrade the application and testing packages
+
+```shell
+dotnet add StarterKit.csproj package DotBlaze
+dotnet add tests/StarterKit.Tests/StarterKit.Tests.csproj package DotBlaze.Testing
+```
+
+These commands update the package references and restore dependencies. For a generated application, replace `StarterKit` with your project name. If you use additional DotBlaze packages, update them to the matching release as well.
+
+### 3. Upgrade the global CLI (optional)
+
+If you use the global `dotblaze` CLI:
+
+```shell
+dotnet tool update --global DotBlaze.Cli
+```
+
+Updating the CLI does not update your application's packages, and updating application packages does not update the CLI.
+
+### 4. Verify resolved versions
+
+```shell
+dotnet list StarterKit.slnx package
+dotnet tool list --global
+```
+
+Confirm that the requested and resolved DotBlaze package versions match the intended release and that the application and testing packages use compatible versions. If NuGet still reports an older version despite the new release being available, restore without the HTTP cache:
+
+```shell
+dotnet restore StarterKit.slnx --no-http-cache
+```
+
+### 5. Build, test, and check the schema
+
+```shell
+dotnet test StarterKit.slnx --configuration Release
+dotnet run --project StarterKit.csproj --configuration Release --no-build -- db:check
+```
+
+`dotnet test` also builds the application. Resolve any failures before restarting. A package version change alone does not require database migrations: run `dotnet run -- migrate` only when there are new migrations or the release instructions require it. **Do not use `migrate:fresh` to upgrade; it deletes existing data.**
+
+### 6. Restart and smoke-test
+
+```shell
+dotblaze serve
+```
+
+Or, without the global CLI:
+
+```shell
+dotnet run --project StarterKit.csproj --urls http://localhost:5000
+```
+
+Restart any separate workers with the updated code. Check login, Users, the ToDo Live Component, and Notify. Update the version shown in your README after a successful upgrade. Do not assume a patch release has no behavior changes.
+
+If verification fails, restore the previous package references (and CLI version if changed), restore dependencies, and rebuild. Any database changes need their own tested rollback or backup restoration; downgrading packages does not undo migrations.
+
 ## Run locally
 
 Copy `.env.example` to `.env`:
