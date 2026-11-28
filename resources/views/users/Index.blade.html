@@ -37,7 +37,6 @@
                                 <form method="post" action="{{ Route("users.notify", new { id = user.Id }) }}" data-notify-form>
                                     @csrf
                                     <button type="submit" class="btn" aria-label="Notify {{ user.Name }}">Notify</button>
-                                    <span data-notify-result role="status" class="mt-1 block max-w-48 text-xs text-muted"></span>
                                 </form>
                             </div>
                         </td>

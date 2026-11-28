@@ -5,7 +5,7 @@ public class QueueConfig : ConfigFile
     public override object Values() => new
     {
         @default = Env("QUEUE_CONNECTION", "sync"),
-        worker = false,
+        worker = Env("QUEUE_WORKER", false),
         connections = new
         {
             sync = new { driver = "sync" },

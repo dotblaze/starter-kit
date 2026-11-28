@@ -114,7 +114,7 @@ For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once
 
 ## Sample broadcasting notifications
 
-The **Notify** button beside **Edit** on `/users` sends `SampleNotification` to that user's private notification group. It requires an Admin, a CSRF token, and is limited to 10 requests per minute. Sending uses fetch without reloading the page; delivery errors appear beside the button.
+The **Notify** button beside **Edit** on `/users` dispatches `SendSampleNotification`, a `Job, IShouldQueue` that sends `SampleNotification` to that user's private notification group. The payload contains only `UserId`; deleted recipients are skipped. It requires an Admin, a CSRF token, and is limited to 10 requests per minute. Sending uses fetch without reloading the page; both dispatch confirmation and request errors appear as toasts, not inside the table. A dispatch confirmation is not a delivery receipt.
 
 To try it:
 
@@ -125,7 +125,18 @@ To try it:
 
 The authenticated hub automatically selects the recipient group; no public channel or client-supplied user ID is used to subscribe. `app/Notifications/SampleNotification.cs` owns the sample message, and `wwwroot/js/notifications.js` renders it as text. All signed-in pages using the base layout listen, including the email verification page.
 
-This example is live-only: offline users do not receive a replay, and nothing is emailed or stored in the notifications table. It sends immediately in the web process, so no queue worker is needed. The default `local` broadcast driver serves one application process; use DotBlaze's Redis backplane for multiple server instances. If the initial connection fails, reload to retry; SignalR reconnects automatically after an established connection drops.
+By default, `QUEUE_CONNECTION=sync` runs the job immediately in the web request; no worker process is needed. To try a background database queue, set these values in `.env`, apply migrations, and restart the web app:
+
+```ini
+QUEUE_CONNECTION=database
+QUEUE_WORKER=true
+```
+
+`QUEUE_WORKER=true` enables DotBlaze's in-app worker, which shares the web process's local SignalR connections. Do not enable it with `sync`. With `database` and the worker disabled, jobs wait in the `jobs` table.
+
+A separate `dotnet run -- queue:work` process needs a configured Redis broadcast backplane to reach browsers connected to the web process. Merely switching the queue to database does not share SignalR connections. Use that backplane for multiple web instances too; the default `local` broadcast driver is single-process.
+
+This example is live-only: the recipient must be connected when the job runs. Offline users do not receive a replay, and nothing is emailed or stored in the notifications table. Queued delivery is not exactly-once; retries after a partial failure can duplicate a toast. If the initial connection fails, reload to retry; SignalR reconnects automatically after an established connection drops.
 
 ## Docker
 

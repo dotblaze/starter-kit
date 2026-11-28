@@ -96,6 +96,35 @@ public class BroadcastingTest(StarterApp app) : IClassFixture<StarterApp>
         Assert.DoesNotContain("/build/signalr.js", await guest.GetStringAsync("/login"));
     }
 
+    [Fact]
+    public async Task Database_job_waits_for_worker_then_broadcasts_and_skips_deleted_recipients()
+    {
+        var (browser, user, cookie) = await Login(Role.User);
+        using (browser)
+        {
+            await using var recipient = await Connect(cookie);
+            var received = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+            recipient.On<JsonElement>("notification", n => received.TrySetResult(n));
+            await app.Run(async () => await new StarterKit.Jobs.SendSampleNotification { UserId = user.Id }
+                .Dispatch().OnConnection("database").OnQueue("notification-test"));
+            await app.AssertDatabaseHas("jobs", new { Queue = "notification-test" });
+            Assert.False(received.Task.IsCompleted);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var worker = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Worker>(app.Services);
+            await worker.Run(["notification-test"], "database", TimeSpan.Zero, timeout.Token, stopWhenEmpty: true);
+            Assert.Equal("SampleNotification", (await received.Task.WaitAsync(timeout.Token)).GetProperty("type").GetString());
+            await app.AssertDatabaseMissing("jobs", new { Queue = "notification-test" });
+            await app.Run(async () =>
+            {
+                await new StarterKit.Jobs.SendSampleNotification { UserId = user.Id }.Dispatch().OnConnection("database").OnQueue("notification-test");
+                await (await User.FindOrFail(user.Id)).DeleteAccount();
+            });
+            await worker.Run(["notification-test"], "database", TimeSpan.Zero, timeout.Token, stopWhenEmpty: true);
+            await app.AssertDatabaseMissing("jobs", new { Queue = "notification-test" });
+            await app.AssertDatabaseMissing("failed_jobs", new { Queue = "notification-test" });
+        }
+    }
+
     public sealed record Barrier : IShouldBroadcastNow
     {
         public IEnumerable<Channel> BroadcastOn() => [new Channel("notification-test-barrier")];

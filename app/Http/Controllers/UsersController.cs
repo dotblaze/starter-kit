@@ -55,9 +55,10 @@ public class UsersController : BaseController
     public async Task<IActionResult> Notify(long id)
     {
         var user = await Models.User.FindOrFail(id);
-        await user.Notify(new Notifications.SampleNotification());
-        if (Request.WantsJson()) return Json(new { message = "Broadcast sent. The user must be online to receive it." });
-        return Back("/users").With("status", "Broadcast sent. The user must be online to receive it.");
+        await new Jobs.SendSampleNotification { UserId = user.Id }.Dispatch();
+        const string message = "Notification job dispatched. The recipient must be online when it runs.";
+        if (Request.WantsJson()) return Json(new { message });
+        return Back("/users").With("status", message);
     }
 
     public async Task<IActionResult> Destroy(long id, [FromForm] string? deletePassword)
