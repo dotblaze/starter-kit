@@ -1,3 +1,6 @@
+using StarterKit.Casts;
+using StarterKit.Enums;
+
 namespace StarterKit.Models;
 
 public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPassword, IMustVerifyEmail, IHasApiTokens, ITwoFactorAuthenticatable
@@ -5,6 +8,8 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
     public long Id { get; set; }
     [Fillable] public string Name { get; set; } = "";
     [Fillable] public string Email { get; set; } = "";
+    // Role is server-managed, never mass-assignable from registration or profile input.
+    [Cast(typeof(RoleCast))] public Role Role { get; set; } = Role.User;
     public DateTime? EmailVerifiedAt { get; set; }
     [Fillable, Hidden, Cast(typeof(Hashed))] public string Password { get; set; } = "";
     [Hidden] public string? RememberToken { get; set; }

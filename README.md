@@ -22,13 +22,29 @@ The authentication code comes from DotBlaze's `make:auth` scaffold. You own the 
 
 DotBlaze is restored from NuGet. The framework repository and the global `dotblaze` CLI are not required.
 
-## Upgrading from 0.1.0
+### Optional: install DotBlaze CLI
 
-DotBlaze 1.0.0 uses compiled `ConfigFile` classes in `config/*.cs`, not JSON configuration. Both `DotBlaze` and `DotBlaze.Testing` must use 1.0.0. Move any customized values into the corresponding C# classes and remove the old `config/*.json` files; the framework rejects legacy JSON files at startup. Rebuild after configuration changes.
+Install the global CLI for shorter application commands:
 
-Back up your database, `.env`, and `storage` before upgrading. Keep the application name, database location, and persisted Data Protection keys unchanged. Do not generate an `APP_KEY` during an existing installation's upgrade: switching key sources can invalidate encrypted data. This starter keeps the existing schema and does not require a database reset.
+```shell
+dotnet tool install --global DotBlaze.Cli
+```
 
-Deploy to a clean publish directory so obsolete JSON files are not left behind. To roll back, redeploy the previous application and its JSON configuration with the same database, `.env`, and storage; do not run `migrate:fresh` or delete volumes.
+If already installed, update it with:
+
+```shell
+dotnet tool update --global DotBlaze.Cli
+```
+
+From your application's directory, you can then use:
+
+```shell
+dotblaze migrate
+dotblaze db:check
+dotblaze serve
+```
+
+The CLI is optional: the `dotnet run -- <command>` examples below continue to work without it. Frontend dependencies and assets still require `npm ci` and `npm run build`.
 
 ## Create your application
 
@@ -66,7 +82,29 @@ dotnet run --urls http://localhost:5000
 
 Open **http://localhost:5000**, register an account, and follow the verification link. The dashboard is at `/dashboard`.
 
-The default mailer is `log`: verification and password-reset messages are written to the application's logs rather than sent. Copy the link from the running terminal. There are no seeded accounts or default login credentials.
+The default mailer is `log`: verification and password-reset messages are written to the application's logs rather than sent. Copy the link from the running terminal.
+
+### Roles and sample accounts
+
+`User.Role` uses the `StarterKit.Enums.Role` enum with `RoleCast`, storing `admin` and `user` in the database. `Role.Admin.GetValue()` returns `admin`, `.GetLabel()` returns `Admin`, and `.GetColor()` returns `danger` (`User` uses `success`). C# enums remain numeric internally; the explicit cast provides PHP-style string backing at the database boundary. Unknown values are rejected. A normalization migration converts existing `Admin`/`User` rows; the cast also accepts those legacy spellings during transition. Run `dotnet run -- migrate` on existing installations: the additive migration assigns `User` to existing accounts without resetting data. Public registration (including the welcome page's Register link) and new social sign-ins always default to `User`; role is not mass-assignable. Roles alone do not restrict routes or create a separate admin dashboard.
+
+To create verified sample accounts locally, run in **Development**:
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run -- db:seed
+```
+
+On Bash: `ASPNETCORE_ENVIRONMENT=Development dotnet run -- db:seed`.
+
+| Email | Password | Role |
+|---|---|---|
+| admin@example.com | password | Admin |
+| user@example.com | password | User |
+
+The seeder only runs in Development/Testing and skips existing emails without changing their password, verification, or role. These public credentials are for local demos only; never deploy these accounts to production. Seeding is not automatic on startup.
+
+Before rollback, stop the application and check `dotnet run -- migrate:status`: rollback affects the entire latest batch. Rolling back only normalization restores `Admin`/`User` spelling and preserves role assignments. Rolling back the column migration removes role assignments, not users; reapplying assigns `User` again. Restore the matching previous code before restarting. Existing databases retain their original column default (`User`), which the cast accepts; new databases use `user`, and model writes always use lowercase.
 
 Keep `APP_URL` in `.env` equal to the application's URL so that emailed links point to the right host.
 

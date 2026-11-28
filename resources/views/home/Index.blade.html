@@ -5,7 +5,11 @@
 
 @section('body')
     <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-6 sm:px-8">
-        <nav aria-label="Main navigation" class="flex justify-end gap-2">
+        <nav aria-label="Main navigation" class="flex flex-wrap items-center justify-end gap-2">
+            <div x-data class="inline-flex gap-1 rounded-lg p-1 subtle" role="group" aria-label="Color theme">
+                <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'light'" x-on:click="$store.appearance.set('light')">@include('_Icon', "sun") Light</button>
+                <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'dark'" x-on:click="$store.appearance.set('dark')">@include('_Icon', "moon") Dark</button>
+            </div>
             @auth
                 <a href="{{ Route("dashboard") }}" class="btn">Dashboard</a>
             @else
@@ -17,6 +21,7 @@
             @include('_Status')
             <div class="grid overflow-hidden rounded-lg border border-default shadow-xs lg:grid-cols-2">
                 <section class="flex flex-col justify-center px-8 py-12 sm:px-14 sm:py-16">
+                    <img src="~/images/logo.svg" alt="DotBlaze" width="555" height="132" class="mb-8 h-auto w-56 max-w-full" />
                     <h1 class="text-base font-medium">Let's get started</h1>
                     <p class="mt-1 leading-6 text-muted">Build something great with DotBlaze.<br />We suggest starting with the following.</p>
                     <ul class="my-7">
@@ -37,12 +42,8 @@
                         @endauth
                     </div>
                 </section>
-                <div class="relative order-first min-h-72 overflow-hidden border-b border-default bg-[#fff2f2] lg:order-last lg:min-h-[440px] lg:border-b-0 lg:border-l dark:bg-[#260a0a]">
-                    <div class="relative z-10 flex items-center gap-3 px-8 pt-8 sm:px-10 sm:pt-10">
-                        <img src="~/logo.svg" alt="" width="40" height="40" class="size-10" />
-                        <span class="text-4xl font-semibold tracking-tighter text-[#f53003] sm:text-5xl dark:text-[#ff7557]">DotBlaze</span>
-                    </div>
-                    <img src="~/images/welcome.svg" alt="A geometric illustration of the DotBlaze mark in coral, pink, and amber" width="540" height="380" class="mx-auto -mt-1 w-full max-w-lg lg:absolute lg:inset-x-0 lg:bottom-0" />
+                <div class="flex order-first min-h-72 items-center justify-center overflow-hidden border-b border-default bg-[#fff2f2] p-8 lg:order-last lg:min-h-[440px] lg:border-b-0 lg:border-l dark:bg-[#260a0a]">
+                    <img src="~/images/welcome.svg" alt="A geometric illustration of the DotBlaze mark in coral, pink, and amber" width="540" height="460" class="welcome-illustration h-auto w-full max-w-md" />
                 </div>
             </div>
             <p class="mt-5 text-center text-xs text-muted">The familiarity of Blade. The power of .NET.</p>

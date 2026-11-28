@@ -32,7 +32,10 @@
                     </button>
                     <div id="account-menu" x-cloak x-show="open" class="account-menu">
                         <div class="border-b border-default px-3 py-2">
-                            <p class="truncate font-medium">{{ Auth.User<User>()!.Name }}</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="min-w-0 truncate font-medium">{{ Auth.User<User>()!.Name }}</p>
+                                <span class="role-badge" data-color="{{ Auth.User<User>()!.Role.GetColor() }}"><span class="sr-only">Role: </span>{{ Auth.User<User>()!.Role.GetLabel() }}</span>
+                            </div>
                             <p class="truncate text-xs text-muted">{{ Auth.User<User>()!.Email }}</p>
                         </div>
                         <a href="{{ Route("profile.edit") }}" class="sidebar-link mt-1">@include('_Icon', "settings") Settings</a>
