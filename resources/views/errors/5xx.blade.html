@@ -1,0 +1,2 @@
+@model HttpException
+@include('errors.Status', (Model.StatusCode, "Request failed", "We couldn't complete your request. Please try again later.", Context.TraceIdentifier))

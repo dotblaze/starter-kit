@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace StarterKit.Tests;
 
@@ -17,7 +18,6 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
     [InlineData("/not-a-page", 404, "Page not found")]
     [InlineData("/_tests/errors/missing-model", 404, "Page not found")]
     [InlineData("/_tests/errors/forbidden", 403, "Access denied")]
-    [InlineData("/_tests/errors/content", 403, "Access denied")]
     [InlineData("/_tests/errors/status/401", 401, "Authentication required")]
     [InlineData("/_tests/errors/status/400", 400, "Request failed")]
     [InlineData("/_tests/errors/status/422", 422, "Request failed")]
@@ -33,8 +33,7 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         Assert.Contains("<h1", html);
         Assert.Contains(title, html);
         Assert.Contains("/logo.svg", html);
-        Assert.Contains(Assert.Single(response.Headers.GetValues("X-Request-Id")), html);
-        Assert.Contains("no-store", response.Headers.CacheControl?.ToString());
+        Assert.Contains("Request ID:", html);
         Assert.DoesNotContain("Private", html);
         Assert.DoesNotContain("@include", html);
     }
@@ -65,7 +64,7 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
             using var response = await browser.GetAsync("/");
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
             Assert.Equal("60", Assert.Single(response.Headers.GetValues("Retry-After")));
-            Assert.Contains("right back", await response.Content.ReadAsStringAsync());
+            Assert.Contains(render is null ? "Service Unavailable" : "right back", await response.Content.ReadAsStringAsync());
             Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/logo.svg")).StatusCode);
         }
         finally { await app.Run(Maintenance.Up); }
@@ -112,7 +111,7 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         using var browser = app.Browser();
         using var head = await browser.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/not-a-page"));
         Assert.Equal(HttpStatusCode.NotFound, head.StatusCode);
-        Assert.Equal("text/html", head.Content.Headers.ContentType?.MediaType);
+        Assert.Null(head.Content.Headers.ContentType);
         Assert.Equal("", await head.Content.ReadAsStringAsync());
         using var method = await browser.PutAsync("/login", new FormUrlEncodedContent([]));
         Assert.Equal(HttpStatusCode.MethodNotAllowed, method.StatusCode);
@@ -141,16 +140,66 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         finally { gate.Continue.TrySetResult(); }
     }
 
+    [Theory]
+    [InlineData("/_tests/errors/suspended", "text/html", false)]
+    [InlineData("/_tests/errors/suspended", "application/json", true)]
+    [InlineData("/api/_tests/suspended", "text/html", true)]
+    public async Task Application_handler_renders_safe_response_and_reports_once(string path, string accept, bool json)
+    {
+        var logs = new SuspensionLogs();
+        await using var configured = app.WithWebHostBuilder(builder =>
+            builder.ConfigureLogging(logging => logging.AddProvider(logs)));
+        using var browser = configured.CreateClient();
+        browser.DefaultRequestHeaders.Accept.ParseAdd(accept);
+        using var response = await browser.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(json ? "application/json" : "text/html", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Your account has been suspended.", body);
+        Assert.DoesNotContain("Private suspension reason", body);
+        if (!json) Assert.Contains("Request ID:", body);
+        var entry = Assert.Single(logs.Entries);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal("Private suspension reason", entry.Exception.Message);
+    }
+
     [Fact]
-    public async Task A_broken_error_view_falls_back_without_exposing_details()
+    public async Task Explicit_error_bodies_are_not_replaced()
+    {
+        using var browser = app.Browser();
+        using var response = await browser.GetAsync("/_tests/errors/content");
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("Private native body", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Framework_custom_exception_renderers_are_respected()
+    {
+        await app.Run(() =>
+        {
+            DotBlaze.Exceptions.Render<CustomErrorException>((_, _) =>
+                Results.Content("Custom framework response", "text/html", statusCode: 418));
+            return Task.CompletedTask;
+        });
+        using var browser = app.Browser();
+        using var response = await browser.GetAsync("/_tests/errors/custom");
+        Assert.Equal(418, (int)response.StatusCode);
+        Assert.Equal("Custom framework response", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Nonstandard_renderer_uses_framework_fallback_without_exposing_details()
     {
         await using var broken = app.WithWebHostBuilder(builder =>
             builder.ConfigureServices(services => services.AddScoped<IViewRenderer, BrokenErrorRenderer>()));
         using var browser = broken.CreateClient();
         using var response = await browser.GetAsync("/not-a-page");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("404 | Request failed", await response.Content.ReadAsStringAsync());
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("404 | Not Found", html);
+        Assert.DoesNotContain("Private", html);
     }
 
     [Theory]
@@ -174,7 +223,7 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         {
             Assert.Contains("Something went wrong", html);
             Assert.DoesNotContain("Private exception detail", html);
-            Assert.True(response.Headers.Contains("X-Request-Id"));
+            Assert.Contains("Request ID:", html);
         }
     }
 
@@ -221,6 +270,13 @@ public class ErrorTestController(ErrorStreamGate gate) : ControllerBase
     [HttpGet("status/{code:int}")]
     public IActionResult Status(int code) => StatusCode(code);
 
+    [HttpGet("suspended")]
+    [HttpGet("/api/_tests/suspended")]
+    public IActionResult Suspended() => throw new StarterKit.Exceptions.AccountSuspendedException("Private suspension reason");
+
+    [HttpGet("custom")]
+    public IActionResult Custom() => throw new CustomErrorException();
+
     [HttpGet("boom")]
     public IActionResult Boom() => throw new InvalidOperationException("Private exception detail");
 
@@ -237,13 +293,11 @@ public class ErrorTestController(ErrorStreamGate gate) : ControllerBase
     public IActionResult JsonError() => StatusCode(422, new { message = "Keep this JSON" });
 
     [HttpGet("throttled")]
-    public async Task Throttled()
+    public IActionResult Throttled() => throw new HttpException(429, headers: new Dictionary<string, string>
     {
-        Response.StatusCode = 429;
-        Response.Headers.RetryAfter = "60";
-        Response.Headers["X-RateLimit-Remaining"] = "0";
-        await Response.WriteAsync("429 | Native throttle response");
-    }
+        ["Retry-After"] = "60",
+        ["X-RateLimit-Remaining"] = "0",
+    });
 
     [HttpGet("stream")]
     public async Task Stream()
@@ -255,6 +309,21 @@ public class ErrorTestController(ErrorStreamGate gate) : ControllerBase
         await Response.WriteAsync("second");
     }
 }
+
+public sealed class SuspensionLogs : ILoggerProvider, ILogger
+{
+    public System.Collections.Concurrent.ConcurrentQueue<(LogLevel Level, Exception Exception)> Entries { get; } = new();
+    public ILogger CreateLogger(string categoryName) => this;
+    public bool IsEnabled(LogLevel logLevel) => true;
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+    public void Dispose() { }
+    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+    {
+        if (exception is StarterKit.Exceptions.AccountSuspendedException) Entries.Enqueue((logLevel, exception));
+    }
+}
+
+public class CustomErrorException : Exception;
 
 public class ErrorStreamGate
 {

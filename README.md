@@ -252,19 +252,50 @@ On PowerShell, use `curl.exe`. See [custom middleware](https://dotblaze.github.i
 
 ## Custom error pages
 
-Browser requests use branded Blade pages for **401, 403, 404, 419, 429, 500, and 503**, with a generic fallback for other HTTP errors. Edit the matching file in `resources/views/errors` to change its message; `errors/Status.blade.html` controls the shared layout.
+Error handling uses **DotBlaze's native exception handler**, with custom Blade views only—there is no response-rewriting middleware. The framework selects `errors/{status}` for **401, 403, 404, 419, 429, 500, and 503**, then `errors/4xx` or `errors/5xx` for other error statuses. The fallback views receive `HttpException`; `errors/Status.blade.html` controls the shared layout. Messages are generic and do not expose exception details.
 
-`RenderErrorPages` is registered as a global startup filter in `AppServiceProvider`, so it also handles errors returned before a controller runs (including CSRF failures, throttling, and maintenance mode). It keeps the original HTTP status and headers such as `Retry-After`, and includes a request ID for troubleshooting. Successful responses and downloads stream normally.
+Framework-generated browser errors (including CSRF failures and throttling) retain their status and exception headers such as `Retry-After`. Explicit controller response bodies and `Exceptions.Render(...)` results are left intact. Customize reporting/rendering in `app/Exceptions/Handler.cs`, registered once by `AppServiceProvider.Boot`, through the framework's `DotBlaze.Exceptions` facade. Successful responses and downloads stream normally.
 
-Framework errors under `/api` or for requests asking for JSON return JSON; existing structured response bodies remain unchanged. Upgrade requests bypass the starter's wrapper and keep the framework response. The 500 responses in **Development** and **Testing** keep the framework's debugging behavior. In **Production**, visitors see a generic 500 page while exception details remain in the server logs. An explicit `debug` value in `config/App.cs` overrides the environment default; never enable it in production. The error views don't depend on authentication or database queries.
+Framework errors under `/api` or for requests asking for JSON return JSON. Debug defaults to enabled in **Development/Testing**, disabled in **Production**; `APP_DEBUG` overrides this through `config/App.cs`. Set `APP_DEBUG=false` in production, especially if you copied the development `.env.example`. The native handler owns logging and diagnostics.
 
-To try the 404 page, visit an unknown URL. To try the production maintenance page:
+The Blade pages display `Context.TraceIdentifier` without depending on authentication or database queries. The removed wrapper no longer adds `X-Request-Id` or `Cache-Control: no-store` to every error response; the separate request-id middleware example on the welcome route is unchanged. Empty HEAD errors follow native behavior without rendering a body. If a custom error view cannot render, the framework supplies its built-in HTML fallback.
+
+To try the 404 page, visit an unknown URL. Maintenance uses the framework's built-in page by default; pass `--render=errors/503` to use the branded Blade page:
 
 ```shell
-docker compose exec app dotnet StarterKit.dll down --retry=60
+docker compose exec app dotnet StarterKit.dll down --retry=60 --render=errors/503
 # Visit http://localhost:5000
 docker compose exec app dotnet StarterKit.dll up
 ```
+
+### Example: application exception logic
+
+`app/Exceptions/Handler.cs` is the application's registration point, not a replacement or subclass of the framework handler. Add callbacks inside `Handler.Register`:
+
+```csharp
+DotBlaze.Exceptions.Report<AccountSuspendedException>(exception =>
+{
+    app.Logger.LogWarning(exception, "Account access was suspended");
+}).Stop();
+
+DotBlaze.Exceptions.Render<AccountSuspendedException>((_, context) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api") || context.Request.WantsJson())
+        return Results.Json(new { message = "Your account has been suspended." }, statusCode: 403);
+
+    return DotBlaze.Exceptions.View("errors/account-suspended", status: 403);
+});
+```
+
+The example is already registered. To use it in your own business logic:
+
+```csharp
+throw new StarterKit.Exceptions.AccountSuspendedException("Internal reason for the logs");
+```
+
+The client receives a safe 403 message; the internal reason is logged at Warning level. `.Stop()` stops the default report/log, not rendering. Return `null` from a render callback to continue to other callbacks/native handling; an unhandled ordinary exception defaults to 500. Use `DotBlaze.Exceptions.DontReport<YourException>()` for exceptions you intentionally do not want logged. The full facade name avoids ambiguity with the application's `StarterKit.Exceptions` namespace.
+
+This is a developer example only: no suspension flag, login restriction, or public demo endpoint is added. The test-only endpoints exercise both JSON and Blade responses and verify that reporting happens once.
 
 ## Tests
 

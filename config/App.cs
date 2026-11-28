@@ -7,7 +7,7 @@ public class AppConfig : ConfigFile
         name = Env("APP_NAME", "StarterKit"),
         url = Env("APP_URL"),
         key = Env("APP_KEY"),
-        debug = Env("APP_DEBUG", true),
+        debug = Env("APP_DEBUG", IsDevelopment || IsEnvironment("Testing")),
         locale = "en",
         fallback_locale = "en",
         timezone = "UTC",
