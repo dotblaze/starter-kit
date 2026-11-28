@@ -21,6 +21,7 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
 
     public Task DeleteAccount() => DB.Transaction(async () =>
     {
+        await Todo.Where(t => t.UserId == Id).Delete();
         await this.Tokens().Delete();
         await this.Notifications().Delete();
         await DB.Table("password_reset_tokens").Where("email", Email).Delete();

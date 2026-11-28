@@ -9,6 +9,7 @@ public static class Web
     {
         Route.Get<HomeController>("/", c => c.Index).Name("home").Middleware("request-id");
         Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified");
+        Route.Get<TodoController>("/todos", c => c.Index).Name("todos.index").Middleware("auth");
         Route.Middleware("auth", "verified", "admin").Group(() =>
         {
             Route.Get<UsersController>("/users", c => c.Index).Name("users.index");

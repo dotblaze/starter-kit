@@ -112,6 +112,18 @@ Keep `APP_URL` in `.env` equal to the application's URL so that emailed links po
 
 For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once and watches the Tailwind stylesheet. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
 
+## Live Component example: ToDo List
+
+Open **ToDo List** in the sidebar (`/todos`) after logging in as either Admin or User. Add a task, mark it completed/active, filter the list, and delete with confirmation—all without a page reload. Tasks persist in the database, are private to their owner, and are listed 10 per page. Titles are limited to 255 characters. JavaScript is required for this interactive example.
+
+Run `dotnet run -- migrate` to add the `todos` table on an existing installation. No existing user data is reset. The rollback drops the table and its tasks, so back up before rolling it back.
+
+- `app/Live/TodoList.cs`: component state, validation, actions, and owner-scoped queries.
+- `resources/views/live/todo-list.blade.html`: `live:model`, `live:submit`, `live:click`, loading states, and keyed rows.
+- `resources/views/todos/Index.blade.html`: hosts the component with `Live.Render`.
+
+Authentication is checked on every Live request; ownership comes from the current session, never browser-supplied state. Account deletion also removes that user's tasks. This is request-driven Live interaction, not a broadcast: other open tabs refresh on their next interaction or reload.
+
 ## Sample broadcasting notifications
 
 The **Notify** button beside **Edit** on `/users` dispatches `SendSampleNotification`, a `Job, IShouldQueue` that sends `SampleNotification` to that user's private notification group. The payload contains only `UserId`; deleted recipients are skipped. It requires an Admin, a CSRF token, and is limited to 10 requests per minute. Sending uses fetch without reloading the page; both dispatch confirmation and request errors appear as toasts, not inside the table. A dispatch confirmation is not a delivery receipt.

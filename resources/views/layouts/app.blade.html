@@ -20,6 +20,9 @@
                 <a href="{{ Route("dashboard") }}" class="sidebar-link {{ Context.Request.Path == "/dashboard" ? "is-active" : "" }}" aria-current="{{ Context.Request.Path == "/dashboard" ? "page" : "false" }}">
                     @include('_Icon', "home") Dashboard
                 </a>
+                <a href="{{ Route("todos.index") }}" class="sidebar-link {{ Context.Request.Path.StartsWithSegments("/todos") ? "is-active" : "" }}" aria-current="{{ Context.Request.Path.StartsWithSegments("/todos") ? "page" : "false" }}">
+                    @include('_Icon', "check") ToDo List
+                </a>
                 @if (Auth.User<User>()!.Role == Role.Admin)
                     <a href="{{ Route("users.index") }}" class="sidebar-link {{ Context.Request.Path.StartsWithSegments("/users") ? "is-active" : "" }}" aria-current="{{ Context.Request.Path.StartsWithSegments("/users") ? "page" : "false" }}">
                         @include('_Icon', "user") Users
@@ -55,7 +58,7 @@
         <div class="md:pl-64">
             <header class="flex h-16 items-center gap-3 border-b border-default px-5 md:px-8">
                 <button type="button" x-ref="sidebarToggle" x-on:click="sidebarOpen = !sidebarOpen" x-bind:aria-expanded="sidebarOpen" aria-controls="sidebar" aria-label="Toggle sidebar" class="rounded p-1.5 md:hidden">@include('_Icon', "panel")</button>
-                <span class="text-muted">{{ Context.Request.Path.StartsWithSegments("/settings") ? "Settings" : Context.Request.Path.StartsWithSegments("/users") ? "Users" : "Dashboard" }}</span>
+                <span class="text-muted">{{ Context.Request.Path.StartsWithSegments("/settings") ? "Settings" : Context.Request.Path.StartsWithSegments("/users") ? "Users" : Context.Request.Path.StartsWithSegments("/todos") ? "ToDo List" : "Dashboard" }}</span>
             </header>
             <main id="content" tabindex="-1" class="p-5 md:p-8">
                 @yield('content')

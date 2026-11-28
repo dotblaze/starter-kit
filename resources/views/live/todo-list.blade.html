@@ -1,0 +1,52 @@
+@model StarterKit.LiveComponents.TodoList
+<div class="rounded-xl border border-default surface p-5 sm:p-6">
+    <form method="post" action="{{ Route("todos.index") }}" live:submit="Add" class="space-y-2">
+        @csrf
+        <label for="todo-title" class="block text-sm font-medium">New task</label>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div class="flex-1">
+                <input id="todo-title" name="Title" type="text" live:model="Title" value="{{ Model.Title }}" maxlength="255" placeholder="What needs to get done?" required class="form-input !mt-0" aria-invalid="{{ Model.HasError("Title") ? "true" : "false" }}" aria-describedby="todo-title-error" />
+                <span id="todo-title-error" class="field-error">{{ Model.Error("Title") }}</span>
+            </div>
+            <button type="submit" class="btn btn-primary min-h-10" live:loading.attr="disabled">
+                <span live:loading.remove live:target="Add">Add task</span>
+                <span live:loading live:target="Add">Adding…</span>
+            </button>
+        </div>
+    </form>
+    <div class="my-6 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" class="text-sm text-muted">{{ Model.Remaining }} tasks remaining</p>
+        <div class="flex items-center gap-2">
+            <label for="todo-filter" class="text-sm font-medium">Show</label>
+            <select id="todo-filter" live:model.live="Filter" class="form-input !mt-0 w-auto">
+                <option value="all" selected="{{ Model.Filter == "all" }}">All tasks</option>
+                <option value="active" selected="{{ Model.Filter == "active" }}">Active</option>
+                <option value="completed" selected="{{ Model.Filter == "completed" }}">Completed</option>
+            </select>
+        </div>
+    </div>
+    <div live:loading class="mb-3 text-sm text-muted" role="status">Updating tasks…</div>
+    <ul class="divide-y divide-zinc-200 dark:divide-zinc-800" live:loading.class="opacity-60">
+        @foreach (var todo in Model.Results.Items)
+            <li live:key="todo-{{ todo.Id }}" class="flex items-center gap-3 py-4">
+                <button type="button" role="checkbox" aria-checked="{{ todo.IsCompleted ? "true" : "false" }}" aria-label="{{ todo.IsCompleted ? "Mark active: " : "Complete: " }}{{ todo.Title }}" live:click="SetCompleted({{ todo.Id }}, {{ todo.IsCompleted ? "false" : "true" }})" live:loading.attr="disabled" class="flex size-8 shrink-0 items-center justify-center rounded-md border border-default {{ todo.IsCompleted ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "surface" }}">
+                    @if (todo.IsCompleted)
+                        @include('_Icon', "check")
+                    @endif
+                </button>
+                <span class="min-w-0 flex-1 break-words {{ todo.IsCompleted ? "line-through text-muted" : "" }}">{{ todo.Title }}</span>
+                <button type="button" class="btn shrink-0" aria-label="Delete task: {{ todo.Title }}" live:click="Delete({{ todo.Id }})" live:confirm="Delete this task?" live:loading.attr="disabled">Delete</button>
+            </li>
+        @endforeach
+        @if (Model.Results.Items.Count == 0)
+            <li class="rounded-lg subtle px-4 py-10 text-center text-muted">{{ Model.Filter == "all" ? "No tasks yet. Add your first task above." : "No tasks in this filter." }}</li>
+        @endif
+    </ul>
+    @if (Model.Results.LastPage > 1)
+        <nav aria-label="Task pagination" class="mt-5 flex items-center justify-between gap-3">
+            <button type="button" class="btn" live:click="GoToPage({{ Model.Page - 1 }})" disabled="{{ Model.Results.OnFirstPage }}" live:loading.attr="disabled">Previous</button>
+            <span class="text-sm text-muted">Page {{ Model.Page }} of {{ Model.Results.LastPage }}</span>
+            <button type="button" class="btn" live:click="GoToPage({{ Model.Page + 1 }})" disabled="{{ !Model.Results.HasMorePages }}" live:loading.attr="disabled">Next</button>
+        </nav>
+    @endif
+</div>
