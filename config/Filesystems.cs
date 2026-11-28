@@ -4,7 +4,7 @@ public class FilesystemsConfig : ConfigFile
 {
     public override object Values() => new
     {
-        @default = "local",
+        @default = Env("FILESYSTEM_DRIVER", "local"),
         disks = new
         {
             local = new { driver = "local", root = "storage/app/private" },

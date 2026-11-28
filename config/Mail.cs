@@ -4,7 +4,7 @@ public class MailConfig : ConfigFile
 {
     public override object Values() => new
     {
-        @default = "log",
+        @default = Env("MAIL_MAILER", "log"),
         mailers = new
         {
             smtp = new

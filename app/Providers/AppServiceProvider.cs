@@ -17,6 +17,6 @@ public class AppServiceProvider : Provider
         }
         Route.AliasMiddleware<AddRequestId>("request-id");
         Route.AliasMiddleware<RequireMenuAccess>("menu");
-        StarterKit.Exceptions.Handler.Register(app);
+        Exceptions.Handler.Register(app);
     }
 }

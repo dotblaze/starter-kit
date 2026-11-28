@@ -4,7 +4,7 @@ public class CacheConfig : ConfigFile
 {
     public override object Values() => new
     {
-        @default = "memory",
+        @default = Env("CACHE_DRIVER", "memory"),
         prefix = "cache:",
         stores = new
         {
