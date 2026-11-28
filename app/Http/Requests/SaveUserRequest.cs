@@ -1,6 +1,6 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using StarterKit.Enums;
+using StarterKit.Navigation;
 using StarterKit.Models;
 
 namespace StarterKit.Requests;
@@ -14,7 +14,7 @@ public class SaveUserRequest : FormRequest<SaveUserRequest>
     public string Password { get; set; } = "";
     public string PasswordConfirmation { get; set; } = "";
 
-    public override bool Authorize() => Auth.User<User>()?.Role == Enums.Role.Admin;
+    public override bool Authorize() => Menus.CanAccess("users.index", Auth.User<User>());
 
     public override void Rules(RuleSet<SaveUserRequest> r)
     {

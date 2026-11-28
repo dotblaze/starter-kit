@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.0.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.2.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -86,7 +86,7 @@ The default mailer is `log`: verification and password-reset messages are writte
 
 ### Roles and sample accounts
 
-`User.Role` uses the `StarterKit.Enums.Role` enum with `RoleCast`, storing `admin` and `user` in the database. `Role.Admin.GetValue()` returns `admin`, `.GetLabel()` returns `Admin`, and `.GetColor()` returns `danger` (`User` uses `success`). C# enums remain numeric internally; the explicit cast provides PHP-style string backing at the database boundary. Unknown values are rejected. A normalization migration converts existing `Admin`/`User` rows; the cast also accepts those legacy spellings during transition. Run `dotnet run -- migrate` on existing installations: the additive migration assigns `User` to existing accounts without resetting data. Public registration (including the welcome page's Register link) and new social sign-ins always default to `User`; role is not mass-assignable. The **Users** sidebar menu and all `/users` routes require a verified Admin account (`auth`, `verified`, and `admin` middleware). Regular users cannot access them, including by direct requests.
+`User.Role` uses the `StarterKit.Enums.Role` enum with `RoleCast`, storing `admin` and `user` in the database. `Role.Admin.GetValue()` returns `admin`, `.GetLabel()` returns `Admin`, and `.GetColor()` returns `danger` (`User` uses `success`). C# enums remain numeric internally; the explicit cast provides PHP-style string backing at the database boundary. Unknown values are rejected. A normalization migration converts existing `Admin`/`User` rows; the cast also accepts those legacy spellings during transition. Run `dotnet run -- migrate` on existing installations: the additive migration assigns `User` to existing accounts without resetting data. Public registration (including the welcome page's Register link) and new social sign-ins always default to `User`; role is not mass-assignable. The **Users** sidebar menu and all `/users` routes require a verified Admin account (`auth`, `verified`, and `menu:users.index` middleware). Regular users cannot access them, including by direct requests.
 
 Admins can list users (15 per page), create accounts, edit name/email/role/password, and delete another account from its edit page after confirming their own password. Leaving the edit password blank preserves it. New accounts and changed email addresses require email verification; no verification email is sent automatically by admin CRUD. Users can request it after login. Credential or role changes revoke remember-me and API tokens and clear password-reset tokens. Admins cannot delete or demote themselves through Users; their own account settings remain separate.
 
@@ -209,6 +209,7 @@ The provided SMTP settings target a local mail catcher on port `1025`. See the f
 | `app/Http/Middleware` | Application-defined route middleware |
 | `app/Http/Requests` | Form validation |
 | `app/Models/User.cs` | User model |
+| `app/Navigation/Menus.cs` | Platform sidebar menu definitions, access, icons, and active routes |
 | `resources/views/layouts` | Shared application and authentication layouts |
 | `resources/views/auth` | Authentication pages |
 | `resources/views/dashboard/Index.blade.html` | Your dashboard |
@@ -223,6 +224,32 @@ Blade expressions use C#, for example `{{ Model.Name }}`. `_ViewImports.cshtml` 
 Post-login redirects target `/dashboard`. If you change it, update `config/Auth.cs` and the redirect destinations in the authentication controllers.
 
 The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/Services.cs`; two-factor enrollment/settings UI is not included. See [Socialite](https://dotblaze.github.io/docs/socialite) and [two-factor authentication](https://dotblaze.github.io/docs/two-factor).
+
+### Sidebar menus
+
+Add platform menu entries in `app/Navigation/Menus.cs`, not in the Blade layout. `Values()` returns typed `MenuItem` entries:
+
+```csharp
+new(
+    Title: "Users",
+    Route: "users.index",
+    Icon: "user",
+    Access: user => user.Role == Role.Admin,
+    Active: (request, user) => request.RouteIs("users.*"))
+```
+
+`Route` is the named route, `Icon` is a symbol from `wwwroot/icons.svg`, and callbacks control visibility and active state. The layout filters by `Access`, renders the entries, and uses the active item's title in the header. Keep matching rules non-overlapping: the first matching visible entry is active. External links and the account menu remain separate.
+
+The sidebar and `RequireMenuAccess` middleware share the same `Access` callback through `Menus.CanAccess`. Attach `menu:<entry route>` explicitly to the protected route or group:
+
+```csharp
+Route.Middleware("auth", "verified", "menu:users.index").Group(() =>
+{
+    // All users.* routes, including create, update, delete, and notify.
+});
+```
+
+Dashboard uses `menu:dashboard`; ToDo uses `menu:todos.index`. Missing/unknown menu keys are denied. `Active` only highlights links and does not grant access. Route binding is explicit so renamed routes and Live update requests cannot silently bypass checks. When adding a menu, protect its routes too: adding a visible link alone is not authorization. Keep authentication, verification, and record-level rules (such as task ownership and self-deletion protection) separate.
 
 ## Custom middleware
 

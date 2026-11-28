@@ -12,5 +12,6 @@ public static class ConsoleRoutes
 
         // Schedule.Command("emails:send").DailyAt("13:00");
         // Schedule.Job(new PruneOldReports()).Weekly().OnOneServer();
+
     }
 }

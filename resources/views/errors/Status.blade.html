@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>{{ Model.StatusCode }} · {{ Model.Title }} · DotBlaze</title>
+    <title>{{ Model.StatusCode }} · {{ Model.Title }} · {{ Config.Get<string>("app.name") }}</title>
     <link rel="icon" type="image/svg+xml" href="~/logo.svg" />
     <script src="~/js/appearance.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/build/app.css" asp-append-version="true" />

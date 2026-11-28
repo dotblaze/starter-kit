@@ -8,9 +8,9 @@ public static class Web
     public static void Map()
     {
         Route.Get<HomeController>("/", c => c.Index).Name("home").Middleware("request-id");
-        Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified");
-        Route.Get<TodoController>("/todos", c => c.Index).Name("todos.index").Middleware("auth");
-        Route.Middleware("auth", "verified", "admin").Group(() =>
+        Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified", "menu:dashboard");
+        Route.Get<TodoController>("/todos", c => c.Index).Name("todos.index").Middleware("auth", "menu:todos.index");
+        Route.Middleware("auth", "verified", "menu:users.index").Group(() =>
         {
             Route.Get<UsersController>("/users", c => c.Index).Name("users.index");
             Route.Get<UsersController>("/users/create", c => c.Create).Name("users.create");
