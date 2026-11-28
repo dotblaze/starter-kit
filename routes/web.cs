@@ -1,6 +1,6 @@
-using BladeStarterKit.Controllers;
+using StarterKit.Controllers;
 
-namespace BladeStarterKit.Routes;
+namespace StarterKit.Routes;
 
 /// <summary>Web routes, registered by app/Providers/RouteServiceProvider.</summary>
 public static class Web

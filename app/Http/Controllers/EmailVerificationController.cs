@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using BladeStarterKit.Models;
+using StarterKit.Models;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 /// <summary>Email verification: the "verify your email" page, the signed link from the email, and resending it.</summary>
 public class EmailVerificationController : BaseController

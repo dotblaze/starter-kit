@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 /// <summary>The second login step for users with two-factor authentication: a code from their app, or a recovery code.</summary>
 public class TwoFactorChallengeController : BaseController

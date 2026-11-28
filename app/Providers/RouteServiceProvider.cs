@@ -1,6 +1,6 @@
-using BladeStarterKit.Routes;
+using StarterKit.Routes;
 
-namespace BladeStarterKit.Providers;
+namespace StarterKit.Providers;
 
 public class RouteServiceProvider : Provider
 {

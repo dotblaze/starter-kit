@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Database.Migrations;
+namespace StarterKit.Database.Migrations;
 
 /// <summary>API tokens (user.CreateToken(...)); only a hash of each token is stored.</summary>
 [Migration("0001_01_01_000003_create_personal_access_tokens_table")]

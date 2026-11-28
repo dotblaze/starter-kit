@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Models;
+namespace StarterKit.Models;
 
 public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPassword, IMustVerifyEmail, IHasApiTokens, ITwoFactorAuthenticatable
 {

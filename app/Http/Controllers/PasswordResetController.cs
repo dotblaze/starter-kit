@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using BladeStarterKit.Requests;
+using StarterKit.Requests;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 /// <summary>Forgot password: email a reset link, then choose a new password.</summary>
 public class PasswordResetController : BaseController

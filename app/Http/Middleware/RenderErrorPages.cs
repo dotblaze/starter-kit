@@ -1,6 +1,6 @@
-namespace BladeStarterKit.Middleware;
+namespace StarterKit.Middleware;
 
-public class RenderErrorPages(IWebHostEnvironment environment, ILogger<RenderErrorPages> logger) : IStartupFilter
+public class RenderErrorPages(IWebHostEnvironment environment, IConfiguration config, ILogger<RenderErrorPages> logger) : IStartupFilter
 {
     public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
     {
@@ -64,7 +64,8 @@ public class RenderErrorPages(IWebHostEnvironment environment, ILogger<RenderErr
     {
         var response = context.Response;
         if (response.HasStarted || response.StatusCode is < 400 or > 599) return false;
-        if (response.StatusCode == 500 && (environment.IsDevelopment() || environment.IsEnvironment("Testing"))) return false;
+        if (response.StatusCode == 500 && (config.GetValue<bool?>("app:debug")
+            ?? (environment.IsDevelopment() || environment.IsEnvironment("Testing")))) return false;
 
         return response.ContentType is null
             || response.ContentType.StartsWith("text/plain", StringComparison.OrdinalIgnoreCase)

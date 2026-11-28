@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Routes;
+namespace StarterKit.Routes;
 
 /// <summary>
 /// Who may listen on private and presence broadcast channels, registered by app/Providers/RouteServiceProvider.

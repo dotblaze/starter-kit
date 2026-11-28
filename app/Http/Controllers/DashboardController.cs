@@ -1,7 +1,7 @@
-using BladeStarterKit.Models;
+using StarterKit.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 public class DashboardController : BaseController
 {

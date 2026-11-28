@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace BladeStarterKit.Tests;
+namespace StarterKit.Tests;
 
 [Collection("app")]
 public class MiddlewareTest(StarterApp app) : IClassFixture<StarterApp>

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using BladeStarterKit.Models;
-using BladeStarterKit.Requests;
+using StarterKit.Models;
+using StarterKit.Requests;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 public class AuthController : BaseController
 {

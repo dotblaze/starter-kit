@@ -1,8 +1,8 @@
 using System.Net;
-using BladeStarterKit.Models;
+using StarterKit.Models;
 using DotBlaze;
 
-namespace BladeStarterKit.Tests;
+namespace StarterKit.Tests;
 
 [Collection("app")]
 public class SettingsTest(StarterApp app) : IClassFixture<StarterApp>

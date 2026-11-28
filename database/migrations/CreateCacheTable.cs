@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Database.Migrations;
+namespace StarterKit.Database.Migrations;
 
 /// <summary>Tables for the "database" cache store (shared by every server without Redis).</summary>
 [Migration("0001_01_01_000004_create_cache_table")]

@@ -1,6 +1,6 @@
-using BladeStarterKit.Models;
+using StarterKit.Models;
 
-namespace BladeStarterKit.Database.Factories;
+namespace StarterKit.Database.Factories;
 
 /// <summary>Fake users for tests and seeders: <c>await User.Factory().Create()</c>.</summary>
 public class UserFactory : Factory<User>

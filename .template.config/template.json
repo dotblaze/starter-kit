@@ -5,7 +5,7 @@
   "identity": "DotBlaze.StarterKit.Blade",
   "name": "DotBlaze Blade Starter Kit",
   "shortName": "dotblaze-blade",
-  "sourceName": "BladeStarterKit",
+  "sourceName": "StarterKit",
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "sources": [

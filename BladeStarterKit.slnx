@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="BladeStarterKit.csproj" />
-  <Project Path="tests/BladeStarterKit.Tests/BladeStarterKit.Tests.csproj" />
-</Solution>

@@ -1,6 +1,6 @@
-using BladeStarterKit.Controllers;
+using StarterKit.Controllers;
 
-namespace BladeStarterKit.Routes;
+namespace StarterKit.Routes;
 
 /// <summary>Authentication routes (login, registration, password reset, email verification), registered by app/Providers/RouteServiceProvider.</summary>
 public static class AuthRoutes
@@ -22,7 +22,7 @@ public static class AuthRoutes
             Route.Get<TwoFactorChallengeController>("/two-factor-challenge", c => c.Show).Name("two-factor.login");
             Route.Post<TwoFactorChallengeController>("/two-factor-challenge", c => c.Store).Middleware("throttle:5,1");
 
-            // "Log in with GitHub/Google" (configure config/services.json first).
+            // "Log in with GitHub/Google" (configure config/Services.cs first).
             Route.Get<SocialiteController>("/auth/{provider}/redirect", c => c.ToProvider).Name("socialite.redirect");
             Route.Get<SocialiteController>("/auth/{provider}/callback", c => c.Callback).Name("socialite.callback");
         });

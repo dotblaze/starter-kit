@@ -1,8 +1,8 @@
-using BladeStarterKit.Models;
-using BladeStarterKit.Requests;
+using StarterKit.Models;
+using StarterKit.Requests;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 public class SettingsController : BaseController
 {

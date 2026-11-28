@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Routes;
+namespace StarterKit.Routes;
 
 /// <summary>
 /// Scheduled tasks, registered by app/Providers/RouteServiceProvider. Run them with `dotblaze schedule:work`, or a cron

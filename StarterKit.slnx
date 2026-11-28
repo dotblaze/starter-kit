@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StarterKit.csproj" />
+  <Project Path="tests/StarterKit.Tests/StarterKit.Tests.csproj" />
+</Solution>

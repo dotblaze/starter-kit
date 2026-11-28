@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Database.Migrations;
+namespace StarterKit.Database.Migrations;
 
 /// <summary>Tables for the "database" queue driver, failed jobs, and job batches.</summary>
 [Migration("0001_01_01_000001_create_jobs_table")]

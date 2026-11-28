@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Middleware;
+namespace StarterKit.Middleware;
 
 public class AddRequestId : IRouteMiddleware
 {

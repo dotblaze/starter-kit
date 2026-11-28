@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Database.Migrations;
+namespace StarterKit.Database.Migrations;
 
 /// <summary>Table for the "database" notification channel.</summary>
 [Migration("0001_01_01_000002_create_notifications_table")]

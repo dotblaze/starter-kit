@@ -1,7 +1,7 @@
-using BladeStarterKit.Models;
+using StarterKit.Models;
 using FluentValidation;
 
-namespace BladeStarterKit.Requests;
+namespace StarterKit.Requests;
 
 public class UpdateProfileRequest : FormRequest<UpdateProfileRequest>
 {

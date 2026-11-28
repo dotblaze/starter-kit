@@ -1,7 +1,7 @@
 using FluentValidation;
-using BladeStarterKit.Models;
+using StarterKit.Models;
 
-namespace BladeStarterKit.Requests;
+namespace StarterKit.Requests;
 
 public class RegisterRequest : FormRequest<RegisterRequest>
 {

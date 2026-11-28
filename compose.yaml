@@ -12,7 +12,7 @@ services:
     command:
       - /bin/sh
       - -c
-      - dotnet BladeStarterKit.dll migrate && exec dotnet BladeStarterKit.dll
+      - dotnet StarterKit.dll migrate && exec dotnet StarterKit.dll
     volumes:
       - database:/app/database
       - storage:/app/storage

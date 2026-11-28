@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.0.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -22,6 +22,14 @@ The authentication code comes from DotBlaze's `make:auth` scaffold. You own the 
 
 DotBlaze is restored from NuGet. The framework repository and the global `dotblaze` CLI are not required.
 
+## Upgrading from 0.1.0
+
+DotBlaze 1.0.0 uses compiled `ConfigFile` classes in `config/*.cs`, not JSON configuration. Both `DotBlaze` and `DotBlaze.Testing` must use 1.0.0. Move any customized values into the corresponding C# classes and remove the old `config/*.json` files; the framework rejects legacy JSON files at startup. Rebuild after configuration changes.
+
+Back up your database, `.env`, and `storage` before upgrading. Keep the application name, database location, and persisted Data Protection keys unchanged. Do not generate an `APP_KEY` during an existing installation's upgrade: switching key sources can invalidate encrypted data. This starter keeps the existing schema and does not require a database reset.
+
+Deploy to a clean publish directory so obsolete JSON files are not left behind. To roll back, redeploy the previous application and its JSON configuration with the same database, `.env`, and storage; do not run `migrate:fresh` or delete volumes.
+
 ## Create your application
 
 Clone the starter kit and install it as a local .NET template:
@@ -35,7 +43,7 @@ cd MyApp
 
 This renames the project, namespaces, solution, and tests to `MyApp`. It excludes local secrets, database files, build output, and Git history.
 
-Alternatively, use GitHub's **Use this template** button or work directly in the clone. Its project name is `BladeStarterKit`.
+Alternatively, use GitHub's **Use this template** button or work directly in the clone. Its project name is `StarterKit`.
 
 ## Run locally
 
@@ -92,7 +100,7 @@ docker compose logs -f app
 Run application commands and stop the application:
 
 ```shell
-docker compose exec app dotnet BladeStarterKit.dll db:check
+docker compose exec app dotnet StarterKit.dll db:check
 docker compose down
 ```
 
@@ -104,11 +112,11 @@ To build only the runtime image:
 docker build -t dotblaze-blade .
 ```
 
-When running this image outside Compose, mount `/app/database` and `/app/storage`, provide `APP_URL`, and run `dotnet BladeStarterKit.dll migrate` before serving traffic on container port `8080`.
+When running this image outside Compose, mount `/app/database` and `/app/storage`, provide `APP_URL`, and run `dotnet StarterKit.dll migrate` before serving traffic on container port `8080`.
 
 ## Email
 
-To deliver actual mail, set `default` to `smtp` in `config/mail.json`. Set the SMTP port, encryption, and sender there, and put `MAIL_HOST`, `MAIL_USERNAME`, and `MAIL_PASSWORD` in `.env`.
+To deliver actual mail, set `default` to `smtp` in `config/Mail.cs`. Set the SMTP port, encryption, and sender there, and put `MAIL_HOST`, `MAIL_USERNAME`, and `MAIL_PASSWORD` in `.env`.
 
 The provided SMTP settings target a local mail catcher on port `1025`. See the framework's [mail documentation](https://dotblaze.github.io/docs/mail) for production configuration.
 
@@ -116,7 +124,7 @@ The provided SMTP settings target a local mail catcher on port `1025`. See the f
 
 | Path | Purpose |
 |---|---|
-| `config/app.json` | Application name and URL |
+| `config/App.cs` | Application name and URL |
 | `routes/web.cs` | Welcome and dashboard routes |
 | `routes/auth.cs` | Authentication routes and middleware |
 | `app/Http/Controllers` | Authentication and page actions |
@@ -134,9 +142,9 @@ The provided SMTP settings target a local mail catcher on port `1025`. See the f
 
 Blade expressions use C#, for example `{{ Model.Name }}`. `_ViewImports.cshtml` and `_ViewStart.cshtml` are Razor configuration files; the pages themselves are Blade.
 
-Post-login redirects target `/dashboard`. If you change it, update `config/auth.json` and the redirect destinations in the authentication controllers.
+Post-login redirects target `/dashboard`. If you change it, update `config/Auth.cs` and the redirect destinations in the authentication controllers.
 
-The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/services.json`; two-factor enrollment/settings UI is not included. See [Socialite](https://dotblaze.github.io/docs/socialite) and [two-factor authentication](https://dotblaze.github.io/docs/two-factor).
+The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/Services.cs`; two-factor enrollment/settings UI is not included. See [Socialite](https://dotblaze.github.io/docs/socialite) and [two-factor authentication](https://dotblaze.github.io/docs/two-factor).
 
 ## Custom middleware
 
@@ -170,14 +178,14 @@ Browser requests use branded Blade pages for **401, 403, 404, 419, 429, 500, and
 
 `RenderErrorPages` is registered as a global startup filter in `AppServiceProvider`, so it also handles errors returned before a controller runs (including CSRF failures, throttling, and maintenance mode). It keeps the original HTTP status and headers such as `Retry-After`, and includes a request ID for troubleshooting. Successful responses and downloads stream normally.
 
-API routes under `/api`, requests asking for JSON, and structured response bodies keep their original responses. The 500 responses in **Development** and **Testing** keep the framework's debugging behavior. In **Production**, visitors see a generic 500 page while exception details remain in the server logs. The error views don't depend on authentication or database queries.
+Framework errors under `/api` or for requests asking for JSON return JSON; existing structured response bodies remain unchanged. Upgrade requests bypass the starter's wrapper and keep the framework response. The 500 responses in **Development** and **Testing** keep the framework's debugging behavior. In **Production**, visitors see a generic 500 page while exception details remain in the server logs. An explicit `debug` value in `config/App.cs` overrides the environment default; never enable it in production. The error views don't depend on authentication or database queries.
 
 To try the 404 page, visit an unknown URL. To try the production maintenance page:
 
 ```shell
-docker compose exec app dotnet BladeStarterKit.dll down --retry=60
+docker compose exec app dotnet StarterKit.dll down --retry=60
 # Visit http://localhost:5000
-docker compose exec app dotnet BladeStarterKit.dll up
+docker compose exec app dotnet StarterKit.dll up
 ```
 
 ## Tests
@@ -185,7 +193,7 @@ docker compose exec app dotnet BladeStarterKit.dll up
 From the repository clone:
 
 ```shell
-dotnet test BladeStarterKit.slnx
+dotnet test StarterKit.slnx
 node --test tests/appearance.test.mjs
 ```
 
@@ -200,7 +208,7 @@ Changing the account email requires verification again before returning to the d
 ```shell
 npm ci
 npm run build
-dotnet publish BladeStarterKit.csproj -c Release -o ./publish
+dotnet publish StarterKit.csproj -c Release -o ./publish
 ```
 
 Use your generated project name if different. Configure the production URL, SMTP delivery, database, and persistent Data Protection keys before deployment. See [DotBlaze deployment](https://dotblaze.github.io/docs/deployment).

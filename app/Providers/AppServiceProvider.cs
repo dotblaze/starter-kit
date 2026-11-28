@@ -1,6 +1,6 @@
-using BladeStarterKit.Middleware;
+using StarterKit.Middleware;
 
-namespace BladeStarterKit.Providers;
+namespace StarterKit.Providers;
 
 public class AppServiceProvider : Provider
 {
@@ -12,5 +12,7 @@ public class AppServiceProvider : Provider
     public override void Boot(WebApplication app)
     {
         Route.AliasMiddleware<AddRequestId>("request-id");
+        Exceptions.ShouldRenderJsonWhen((context, _) =>
+            context.Request.Path.StartsWithSegments("/api") || context.Request.WantsJson());
     }
 }

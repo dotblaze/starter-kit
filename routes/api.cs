@@ -1,4 +1,4 @@
-namespace BladeStarterKit.Routes;
+namespace StarterKit.Routes;
 
 /// <summary>
 /// API routes under /api, registered by app/Providers/RouteServiceProvider. They use the "api" middleware group instead

@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BladeStarterKit.Requests;
+namespace StarterKit.Requests;
 
 public class UpdatePasswordRequest : FormRequest<UpdatePasswordRequest>
 {

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace BladeStarterKit.Controllers;
+namespace StarterKit.Controllers;
 
 /// <summary>Asks for the password again before sensitive pages (routes with the "password.confirm" middleware).</summary>
 public class ConfirmablePasswordController : BaseController

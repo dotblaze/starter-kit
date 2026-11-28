@@ -5,7 +5,7 @@ using DotBlaze.Testing;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BladeStarterKit.Tests;
+namespace StarterKit.Tests;
 
 [Collection("app")]
 public class AuthTest(StarterApp app) : IClassFixture<StarterApp>

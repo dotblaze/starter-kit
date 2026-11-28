@@ -22,9 +22,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node --test tests/appearance.test.mjs
-      - run: dotnet test BladeStarterKit.slnx --configuration Release
-      - run: dotnet run --project BladeStarterKit.csproj --configuration Release --no-build -- migrate
-      - run: dotnet run --project BladeStarterKit.csproj --configuration Release --no-build -- db:check
+      - run: dotnet test StarterKit.slnx --configuration Release
+      - run: dotnet run --project StarterKit.csproj --configuration Release --no-build -- migrate
+      - run: dotnet run --project StarterKit.csproj --configuration Release --no-build -- db:check
       - name: Verify renamed template
         if: hashFiles('.template.config/template.json') != ''
         shell: bash
@@ -54,7 +54,7 @@ jobs:
         run: |
           curl --fail --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8080/login -o /dev/null
           curl --fail http://localhost:8080/build/app.css -o /dev/null
-          docker compose exec -T app dotnet BladeStarterKit.dll db:check
+          docker compose exec -T app dotnet StarterKit.dll db:check
           docker compose exec -T app sh -ec 'test "$(id -u)" != 0; echo persistent > database/docker-smoke'
           keys="$(docker compose exec -T app sh -c 'sha256sum storage/framework/keys/*.xml')"
           docker compose up -d --force-recreate --no-build

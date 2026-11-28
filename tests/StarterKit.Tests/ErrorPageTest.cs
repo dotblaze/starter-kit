@@ -1,13 +1,14 @@
 using System.Net;
 using System.Text;
-using BladeStarterKit.Models;
+using StarterKit.Models;
 using DotBlaze;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 
-namespace BladeStarterKit.Tests;
+namespace StarterKit.Tests;
 
 [Collection("app")]
 public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErrorApp>
@@ -81,7 +82,8 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
 
         using var api = await browser.GetAsync("/api/not-a-route");
         Assert.Equal(HttpStatusCode.NotFound, api.StatusCode);
-        Assert.Equal("", await api.Content.ReadAsStringAsync());
+        Assert.Equal("application/json", api.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Not Found", await api.Content.ReadAsStringAsync());
 
         browser.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         using var csrf = await browser.PostAsync("/login", new FormUrlEncodedContent([]));
@@ -94,13 +96,14 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
     }
 
     [Fact]
-    public async Task Upgrade_requests_keep_the_original_response()
+    public async Task Upgrade_requests_keep_the_framework_response()
     {
         using var browser = app.Browser();
         browser.DefaultRequestHeaders.Add("Upgrade", "websocket");
         using var response = await browser.GetAsync("/not-a-page");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal("", await response.Content.ReadAsStringAsync());
+        Assert.Contains("Page not found", await response.Content.ReadAsStringAsync());
+        Assert.False(response.Headers.Contains("X-Request-Id"));
     }
 
     [Fact]
@@ -148,6 +151,31 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("404 | Request failed", await response.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("Testing", false)]
+    [InlineData("Production", true)]
+    public async Task Explicit_debug_configuration_overrides_environment(string environment, bool debug)
+    {
+        await using var configured = app.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment(environment);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["app:debug"] = debug.ToString() }));
+        });
+        using var browser = configured.CreateClient();
+        browser.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+        using var response = await browser.GetAsync("/_tests/errors/boom");
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        if (debug) Assert.Contains("Private exception detail", html);
+        else
+        {
+            Assert.Contains("Something went wrong", html);
+            Assert.DoesNotContain("Private exception detail", html);
+            Assert.True(response.Headers.Contains("X-Request-Id"));
+        }
     }
 
     [Fact]
