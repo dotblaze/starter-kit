@@ -9,6 +9,15 @@ public static class Web
     {
         Route.Get<HomeController>("/", c => c.Index).Name("home").Middleware("request-id");
         Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified");
+        Route.Middleware("auth", "verified", "admin").Group(() =>
+        {
+            Route.Get<UsersController>("/users", c => c.Index).Name("users.index");
+            Route.Get<UsersController>("/users/create", c => c.Create).Name("users.create");
+            Route.Post<UsersController>("/users", c => c.Store).Name("users.store");
+            Route.Get<UsersController>("/users/{id:long}/edit", c => c.Edit).Name("users.edit");
+            Route.Put<UsersController>("/users/{id:long}", c => c.Update).Name("users.update");
+            Route.Delete<UsersController>("/users/{id:long}", c => c.Destroy).Name("users.destroy").Middleware("throttle:6,1");
+        });
         Route.Middleware("auth").Group(() =>
         {
             Route.Get<SettingsController>("/settings/profile", c => c.Profile).Name("profile.edit");

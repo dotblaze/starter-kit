@@ -51,13 +51,7 @@ public class SettingsController : BaseController
 
         var user = Auth.User<User>()!;
         await Auth.Logout();
-        await DB.Transaction(async () =>
-        {
-            await user.Tokens().Delete();
-            await user.Notifications().Delete();
-            await DB.Table("password_reset_tokens").Where("email", user.Email).Delete();
-            await user.Delete();
-        });
+        await user.DeleteAccount();
         return RedirectRoute("home").With("status", "Your account has been deleted.");
     }
 }

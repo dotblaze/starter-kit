@@ -18,4 +18,12 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
     public DateTime? TwoFactorConfirmedAt { get; set; }
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    public Task DeleteAccount() => DB.Transaction(async () =>
+    {
+        await this.Tokens().Delete();
+        await this.Notifications().Delete();
+        await DB.Table("password_reset_tokens").Where("email", Email).Delete();
+        await Delete();
+    });
 }

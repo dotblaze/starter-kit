@@ -12,6 +12,7 @@ public class AppServiceProvider : Provider
     public override void Boot(WebApplication app)
     {
         Route.AliasMiddleware<AddRequestId>("request-id");
+        Route.AliasMiddleware<RequireAdmin>("admin");
         Exceptions.ShouldRenderJsonWhen((context, _) =>
             context.Request.Path.StartsWithSegments("/api") || context.Request.WantsJson());
     }

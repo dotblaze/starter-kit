@@ -1,0 +1,61 @@
+@model User
+@extends('layouts.app')
+
+@section('title', 'Manage user')
+
+@section('content')
+    <div class="max-w-xl">
+        <a href="{{ Route("users.index") }}" class="text-link">Back to users</a>
+        <h1 class="mt-5 text-xl font-semibold">{{ Model.Id == 0 ? "Add user" : "Edit user" }}</h1>
+        <p class="mt-1 text-muted">New accounts and changed email addresses require email verification.</p>
+        <form method="post" action="{{ Model.Id == 0 ? Route("users.store") : Route("users.update", new { id = Model.Id }) }}" class="mt-6 space-y-5">
+            @csrf
+            @if (Model.Id != 0)
+                @method('PUT')
+            @endif
+            @include('_Field', ("Name", "Name", "text", Model.Name, "name"))
+            @include('_Field', ("Email", "Email", "email", Model.Email, "email"))
+            <div>
+                <label for="Role" class="block text-sm font-medium">Role</label>
+                <select id="Role" name="Role" class="form-input" aria-invalid="{{ Error("Role") is not null ? "true" : "false" }}" aria-describedby="Role-error">
+                    @foreach (var role in Enum.GetValues<Role>())
+                        <option value="{{ role.GetValue() }}" selected="{{ (Old("Role") ?? Model.Role.GetValue()) == role.GetValue() }}">{{ role.GetLabel() }}</option>
+                    @endforeach
+                </select>
+                <span id="Role-error" class="field-error">@error("Role") {{ message }} @enderror</span>
+            </div>
+            <div>
+                <label for="Password" class="block text-sm font-medium">Password</label>
+                <input id="Password" name="Password" type="password" autocomplete="new-password" minlength="8" required="{{ Model.Id == 0 }}" class="form-input" aria-invalid="{{ Error("Password") is not null ? "true" : "false" }}" aria-describedby="Password-help Password-error" />
+                <p id="Password-help" class="mt-1 text-xs text-muted">{{ Model.Id == 0 ? "At least 8 characters." : "Leave blank to keep the current password." }}</p>
+                <span id="Password-error" class="field-error">@error("Password") {{ message }} @enderror</span>
+            </div>
+            <div>
+                <label for="PasswordConfirmation" class="block text-sm font-medium">Confirm password</label>
+                <input id="PasswordConfirmation" name="PasswordConfirmation" type="password" autocomplete="new-password" required="{{ Model.Id == 0 }}" class="form-input" aria-invalid="{{ Error("PasswordConfirmation") is not null ? "true" : "false" }}" aria-describedby="PasswordConfirmation-error" />
+                <span id="PasswordConfirmation-error" class="field-error">@error("PasswordConfirmation") {{ message }} @enderror</span>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ Model.Id == 0 ? "Create user" : "Save changes" }}</button>
+        </form>
+        @if (Model.Id != 0 && Model.Id != Auth.User<User>()!.Id)
+            <section class="mt-10 border-t border-default pt-6" x-data x-init="{{ Error("DeletePassword") is not null ? "$refs.deleteDialog.showModal()" : "" }}">
+                <h2 class="font-medium">Delete user</h2>
+                <p class="mt-1 text-muted">Permanently delete this account and its tokens and notifications.</p>
+                <button type="button" class="btn btn-danger mt-4" x-on:click="$refs.deleteDialog.showModal()">Delete user</button>
+                <dialog x-ref="deleteDialog" aria-labelledby="delete-title" aria-describedby="delete-description" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-default p-6 shadow-xl">
+                    <h2 id="delete-title" class="text-lg font-semibold">Delete {{ Model.Name }}?</h2>
+                    <p id="delete-description" class="mt-2 text-muted">This cannot be undone. Enter your own admin password to confirm.</p>
+                    <form method="post" action="{{ Route("users.destroy", new { id = Model.Id }) }}" class="mt-6 space-y-5">
+                        @csrf
+                        @method('DELETE')
+                        @include('_Field', ("DeletePassword", "Your password", "password", (string?)null, "current-password"))
+                        <div class="flex justify-end gap-3">
+                            <button type="button" class="btn" x-on:click="$refs.deleteDialog.close()">Cancel</button>
+                            <button type="submit" class="btn btn-danger">Delete user</button>
+                        </div>
+                    </form>
+                </dialog>
+            </section>
+        @endif
+    </div>
+@endsection

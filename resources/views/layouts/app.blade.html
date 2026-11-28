@@ -20,9 +20,14 @@
                 <a href="{{ Route("dashboard") }}" class="sidebar-link {{ Context.Request.Path == "/dashboard" ? "is-active" : "" }}" aria-current="{{ Context.Request.Path == "/dashboard" ? "page" : "false" }}">
                     @include('_Icon', "home") Dashboard
                 </a>
+                @if (Auth.User<User>()!.Role == Role.Admin)
+                    <a href="{{ Route("users.index") }}" class="sidebar-link {{ Context.Request.Path.StartsWithSegments("/users") ? "is-active" : "" }}" aria-current="{{ Context.Request.Path.StartsWithSegments("/users") ? "page" : "false" }}">
+                        @include('_Icon', "user") Users
+                    </a>
+                @endif
             </nav>
             <div class="mt-auto space-y-1 pt-8">
-                <a href="https://github.com/dotblaze/starter-kit-blade" class="sidebar-link">@include('_Icon', "folder") Repository</a>
+                <a href="https://github.com/dotblaze/starter-kit" class="sidebar-link">@include('_Icon', "folder") Repository</a>
                 <a href="https://dotblaze.github.io/docs/documentation" class="sidebar-link">@include('_Icon', "book") Documentation</a>
                 <div class="relative pt-3" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false; $refs.accountToggle.focus()">
                     <button type="button" x-ref="accountToggle" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="account-menu" class="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5">
@@ -50,7 +55,7 @@
         <div class="md:pl-64">
             <header class="flex h-16 items-center gap-3 border-b border-default px-5 md:px-8">
                 <button type="button" x-ref="sidebarToggle" x-on:click="sidebarOpen = !sidebarOpen" x-bind:aria-expanded="sidebarOpen" aria-controls="sidebar" aria-label="Toggle sidebar" class="rounded p-1.5 md:hidden">@include('_Icon', "panel")</button>
-                <span class="text-muted">{{ Context.Request.Path.StartsWithSegments("/settings") ? "Settings" : "Dashboard" }}</span>
+                <span class="text-muted">{{ Context.Request.Path.StartsWithSegments("/settings") ? "Settings" : Context.Request.Path.StartsWithSegments("/users") ? "Users" : "Dashboard" }}</span>
             </header>
             <main id="content" tabindex="-1" class="p-5 md:p-8">
                 @yield('content')

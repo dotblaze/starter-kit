@@ -51,8 +51,8 @@ The CLI is optional: the `dotnet run -- <command>` examples below continue to wo
 Clone the starter kit and install it as a local .NET template:
 
 ```shell
-git clone https://github.com/dotblaze/starter-kit-blade.git
-dotnet new install ./starter-kit-blade
+git clone https://github.com/dotblaze/starter-kit.git
+dotnet new install ./starter-kit
 dotnet new dotblaze-blade -n MyApp
 cd MyApp
 ```
@@ -86,7 +86,9 @@ The default mailer is `log`: verification and password-reset messages are writte
 
 ### Roles and sample accounts
 
-`User.Role` uses the `StarterKit.Enums.Role` enum with `RoleCast`, storing `admin` and `user` in the database. `Role.Admin.GetValue()` returns `admin`, `.GetLabel()` returns `Admin`, and `.GetColor()` returns `danger` (`User` uses `success`). C# enums remain numeric internally; the explicit cast provides PHP-style string backing at the database boundary. Unknown values are rejected. A normalization migration converts existing `Admin`/`User` rows; the cast also accepts those legacy spellings during transition. Run `dotnet run -- migrate` on existing installations: the additive migration assigns `User` to existing accounts without resetting data. Public registration (including the welcome page's Register link) and new social sign-ins always default to `User`; role is not mass-assignable. Roles alone do not restrict routes or create a separate admin dashboard.
+`User.Role` uses the `StarterKit.Enums.Role` enum with `RoleCast`, storing `admin` and `user` in the database. `Role.Admin.GetValue()` returns `admin`, `.GetLabel()` returns `Admin`, and `.GetColor()` returns `danger` (`User` uses `success`). C# enums remain numeric internally; the explicit cast provides PHP-style string backing at the database boundary. Unknown values are rejected. A normalization migration converts existing `Admin`/`User` rows; the cast also accepts those legacy spellings during transition. Run `dotnet run -- migrate` on existing installations: the additive migration assigns `User` to existing accounts without resetting data. Public registration (including the welcome page's Register link) and new social sign-ins always default to `User`; role is not mass-assignable. The **Users** sidebar menu and all `/users` routes require a verified Admin account (`auth`, `verified`, and `admin` middleware). Regular users cannot access them, including by direct requests.
+
+Admins can list users (15 per page), create accounts, edit name/email/role/password, and delete another account from its edit page after confirming their own password. Leaving the edit password blank preserves it. New accounts and changed email addresses require email verification; no verification email is sent automatically by admin CRUD. Users can request it after login. Credential or role changes revoke remember-me and API tokens and clear password-reset tokens. Admins cannot delete or demote themselves through Users; their own account settings remain separate.
 
 To create verified sample accounts locally, run in **Development**:
 
@@ -239,7 +241,7 @@ For a generated `MyApp`, run `dotnet test MyApp.slnx`.
 
 Tests use a separate temporary SQLite database and the in-memory mail transport. They exercise real forms and CSRF tokens, registration, verification, redirects, login/logout, throttling, password resets, profile/password changes, account deletion, and validation. The Node tests check theme persistence and system preference changes. CI also generates and tests a renamed application.
 
-Changing the account email requires verification again before returning to the dashboard. Settings remain accessible while the new address is unverified. Account deletion removes the user, their API tokens, database notifications, and password-reset token; extend `SettingsController.Destroy` when adding your own user-owned data.
+Changing the account email requires verification again before returning to the dashboard. Settings remain accessible while the new address is unverified. Account deletion removes the user, their API tokens, database notifications, and password-reset token; extend `User.DeleteAccount` when adding your own user-owned data. Both self-service deletion and admin deletion use that shared transaction.
 
 ## Production
 

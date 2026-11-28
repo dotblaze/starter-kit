@@ -1,0 +1,54 @@
+@model Paginator<User>
+@extends('layouts.app')
+
+@section('title', 'Users')
+
+@section('content')
+    @include('_Status')
+    <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight">Users</h1>
+            <p class="mt-1 text-muted">Manage user accounts and roles.</p>
+        </div>
+        <a href="{{ Route("users.create") }}" class="btn btn-primary">Add user</a>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-default">
+        <table class="w-full text-left text-sm">
+            <caption class="sr-only">User accounts</caption>
+            <thead class="subtle border-b border-default">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">Name</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Email</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Role</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Email status</th>
+                    <th scope="col" class="px-4 py-3 text-right font-medium">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Items)
+                    <tr class="border-b border-default last:border-b-0">
+                        <td class="px-4 py-3 font-medium">{{ user.Name }}</td>
+                        <td class="px-4 py-3">{{ user.Email }}</td>
+                        <td class="px-4 py-3"><span class="role-badge" data-color="{{ user.Role.GetColor() }}">{{ user.Role.GetLabel() }}</span></td>
+                        <td class="px-4 py-3 text-muted">{{ user.EmailVerifiedAt is not null ? "Verified" : "Unverified" }}</td>
+                        <td class="px-4 py-3 text-right"><a href="{{ Route("users.edit", new { id = user.Id }) }}" class="btn" aria-label="Edit {{ user.Name }}">Edit</a></td>
+                    </tr>
+                @endforeach
+                @if (Model.Items.Count == 0)
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-muted">No users found.</td></tr>
+                @endif
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p class="text-muted">{{ Model.Total }} users · Page {{ Model.CurrentPage }} of {{ Model.LastPage }}</p>
+        <nav aria-label="Users pagination" class="flex gap-2">
+            @if (!Model.OnFirstPage)
+                <a href="{{ Model.PreviousPageUrl }}" class="btn">Previous</a>
+            @endif
+            @if (Model.HasMorePages)
+                <a href="{{ Model.NextPageUrl }}" class="btn">Next</a>
+            @endif
+        </nav>
+    </div>
+@endsection
