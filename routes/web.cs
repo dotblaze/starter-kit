@@ -14,6 +14,7 @@ public static class Web
             Route.Get<UsersController>("/users", c => c.Index).Name("users.index");
             Route.Get<UsersController>("/users/create", c => c.Create).Name("users.create");
             Route.Post<UsersController>("/users", c => c.Store).Name("users.store");
+            Route.Post<UsersController>("/users/{id:long}/notify", c => c.Notify).Name("users.notify").Middleware("throttle:10,1");
             Route.Get<UsersController>("/users/{id:long}/edit", c => c.Edit).Name("users.edit");
             Route.Put<UsersController>("/users/{id:long}", c => c.Update).Name("users.update");
             Route.Delete<UsersController>("/users/{id:long}", c => c.Destroy).Name("users.destroy").Middleware("throttle:6,1");

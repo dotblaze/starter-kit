@@ -52,6 +52,14 @@ public class UsersController : BaseController
         return RedirectRoute("users.index").With("status", "User updated.");
     }
 
+    public async Task<IActionResult> Notify(long id)
+    {
+        var user = await Models.User.FindOrFail(id);
+        await user.Notify(new Notifications.SampleNotification());
+        if (Request.WantsJson()) return Json(new { message = "Broadcast sent. The user must be online to receive it." });
+        return Back("/users").With("status", "Broadcast sent. The user must be online to receive it.");
+    }
+
     public async Task<IActionResult> Destroy(long id, [FromForm] string? deletePassword)
     {
         var user = await Models.User.FindOrFail(id);

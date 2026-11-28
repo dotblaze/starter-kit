@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node --test tests/appearance.test.mjs
+      - run: node --test tests/appearance.test.mjs tests/notifications.test.mjs
       - run: dotnet test StarterKit.slnx --configuration Release
       - run: dotnet run --project StarterKit.csproj --configuration Release --no-build -- migrate
       - run: dotnet run --project StarterKit.csproj --configuration Release --no-build -- db:check
@@ -37,7 +37,7 @@ jobs:
           test ! -e database/app.db
           npm ci
           npm run build
-          node --test tests/appearance.test.mjs
+          node --test tests/appearance.test.mjs tests/notifications.test.mjs
           dotnet test StarterSmoke.slnx --configuration Release
 
   docker:

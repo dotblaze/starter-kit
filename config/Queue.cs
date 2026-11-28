@@ -4,7 +4,7 @@ public class QueueConfig : ConfigFile
 {
     public override object Values() => new
     {
-        @default = "database",
+        @default = Env("QUEUE_CONNECTION", "sync"),
         worker = false,
         connections = new
         {

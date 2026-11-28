@@ -13,6 +13,23 @@
 <body class="min-h-screen font-sans text-sm antialiased">
     <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:p-3 surface">Skip to content</a>
     @yield('body')
+    @auth
+        <div id="notification-toasts" aria-live="polite" aria-relevant="additions" class="pointer-events-none fixed right-4 bottom-4 z-50 w-[calc(100%-2rem)] max-w-sm space-y-3" data-broadcast-url="{{ Context.Request.PathBase }}{{ Config.Get<string>("broadcasting.path") }}"></div>
+        <template id="notification-toast-template">
+            <div class="pointer-events-auto rounded-xl border border-default surface p-4 shadow-lg">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p data-toast-title class="font-semibold"></p>
+                        <p data-toast-message class="mt-1 break-words text-sm text-muted"></p>
+                    </div>
+                    <button type="button" aria-label="Dismiss notification" class="shrink-0 rounded p-1 text-muted">@include('_Icon', "close")</button>
+                </div>
+            </div>
+        </template>
+        <script src="~/build/signalr.js" asp-append-version="true"></script>
+        {{ Broadcast.Scripts() }}
+        <script src="~/js/notifications.js" asp-append-version="true"></script>
+    @endauth
     @stack('scripts')
 </body>
 </html>

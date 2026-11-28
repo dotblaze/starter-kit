@@ -31,7 +31,16 @@
                         <td class="px-4 py-3">{{ user.Email }}</td>
                         <td class="px-4 py-3"><span class="role-badge" data-color="{{ user.Role.GetColor() }}">{{ user.Role.GetLabel() }}</span></td>
                         <td class="px-4 py-3 text-muted">{{ user.EmailVerifiedAt is not null ? "Verified" : "Unverified" }}</td>
-                        <td class="px-4 py-3 text-right"><a href="{{ Route("users.edit", new { id = user.Id }) }}" class="btn" aria-label="Edit {{ user.Name }}">Edit</a></td>
+                        <td class="px-4 py-3 text-right">
+                            <div class="flex justify-end gap-2">
+                                <a href="{{ Route("users.edit", new { id = user.Id }) }}" class="btn" aria-label="Edit {{ user.Name }}">Edit</a>
+                                <form method="post" action="{{ Route("users.notify", new { id = user.Id }) }}" data-notify-form>
+                                    @csrf
+                                    <button type="submit" class="btn" aria-label="Notify {{ user.Name }}">Notify</button>
+                                    <span data-notify-result role="status" class="mt-1 block max-w-48 text-xs text-muted"></span>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                 @endforeach
                 @if (Model.Items.Count == 0)

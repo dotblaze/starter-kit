@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const source = readFileSync(new URL('../wwwroot/js/notifications.js', import.meta.url), 'utf8');
+
+function browser({ failure = false } = {}) {
+    let receive, submit;
+    const children = [];
+    const button = { disabled: false };
+    const result = { textContent: '' };
+    const form = {
+        action: '/users/1/notify',
+        querySelector: selector => selector === 'button' ? button : result,
+        addEventListener: (_, callback) => { submit = callback; },
+    };
+    const region = {
+        dataset: { broadcastUrl: '/broadcasting' }, children,
+        get firstElementChild() { return children[0]; },
+        append: toast => children.push(toast),
+    };
+    const template = { content: { firstElementChild: { cloneNode() {
+        const title = {}, message = {};
+        const toast = {
+            title, message,
+            remove() { children.splice(children.indexOf(toast), 1); },
+            querySelector(selector) {
+                if (selector === '[data-toast-title]') return title;
+                if (selector === '[data-toast-message]') return message;
+                return { addEventListener: (_, callback) => { toast.dismiss = callback; } };
+            },
+        };
+        return toast;
+    } } } };
+    runInNewContext(source, {
+        document: {
+            getElementById: id => id === 'notification-toasts' ? region : template,
+            querySelectorAll: () => [form],
+        },
+        DotBlazeEcho: class {
+            ready = Promise.resolve();
+            notification(callback) { receive = callback; }
+        },
+        FormData: class {}, console,
+        fetch: async () => ({ ok: !failure, redirected: false, json: async () => ({ message: 'Broadcast sent.' }) }),
+    });
+    return { children, receive, button, result, submit: () => submit({ preventDefault() {} }) };
+}
+
+test('notifications render as text, can be dismissed and keep a bounded stack', () => {
+    const app = browser();
+    app.receive({ type: 'Other', data: { message: 'ignored' } });
+    assert.equal(app.children.length, 0);
+    app.receive({ type: 'SampleNotification', data: { title: 'Test', message: '<script>alert(1)</script>' } });
+    assert.equal(app.children[0].message.textContent, '<script>alert(1)</script>');
+    app.children[0].dismiss();
+    assert.equal(app.children.length, 0);
+    for (let i = 0; i < 8; i++) app.receive({ type: 'SampleNotification', data: { message: `Message ${i}` } });
+    assert.equal(app.children.length, 5);
+    assert.equal(app.children[0].message.textContent, 'Message 3');
+});
+
+test('Notify reports success or failure without leaving the button disabled', async () => {
+    const app = browser();
+    await app.submit();
+    assert.equal(app.result.textContent, 'Broadcast sent.');
+    assert.equal(app.button.disabled, false);
+    const failed = browser({ failure: true });
+    await failed.submit();
+    assert.match(failed.result.textContent, /Could not send/);
+    assert.equal(failed.button.disabled, false);
+});

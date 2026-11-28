@@ -112,6 +112,21 @@ Keep `APP_URL` in `.env` equal to the application's URL so that emailed links po
 
 For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once and watches the Tailwind stylesheet. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
 
+## Sample broadcasting notifications
+
+The **Notify** button beside **Edit** on `/users` sends `SampleNotification` to that user's private notification group. It requires an Admin, a CSRF token, and is limited to 10 requests per minute. Sending uses fetch without reloading the page; delivery errors appear beside the button.
+
+To try it:
+
+1. Run `npm ci` and `npm run build` to include the SignalR browser client.
+2. Log in as `user@example.com` in another browser profile/private window and leave an application page open.
+3. As `admin@example.com`, open `/users` and click **Notify** on that user's row.
+4. The recipient sees a dismissible toast in the bottom-right corner. You can also notify your own account for a one-window demo.
+
+The authenticated hub automatically selects the recipient group; no public channel or client-supplied user ID is used to subscribe. `app/Notifications/SampleNotification.cs` owns the sample message, and `wwwroot/js/notifications.js` renders it as text. All signed-in pages using the base layout listen, including the email verification page.
+
+This example is live-only: offline users do not receive a replay, and nothing is emailed or stored in the notifications table. It sends immediately in the web process, so no queue worker is needed. The default `local` broadcast driver serves one application process; use DotBlaze's Redis backplane for multiple server instances. If the initial connection fails, reload to retry; SignalR reconnects automatically after an established connection drops.
+
 ## Docker
 
 With Docker Engine/Desktop and Docker Compose **2.24+**, you can run the application without installing .NET or Node.js:
@@ -234,7 +249,7 @@ From the repository clone:
 
 ```shell
 dotnet test StarterKit.slnx
-node --test tests/appearance.test.mjs
+node --test tests/appearance.test.mjs tests/notifications.test.mjs
 ```
 
 For a generated `MyApp`, run `dotnet test MyApp.slnx`.
