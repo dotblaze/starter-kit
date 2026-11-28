@@ -38,8 +38,8 @@ public class DatabaseConfig : ConfigFile
         },
         redis = new
         {
-            @default = new { host = Env("REDIS_HOST"), port = 6379, password = Env("REDIS_PASSWORD"), database = 0 },
-            cache = new { host = Env("REDIS_HOST"), port = 6379, password = Env("REDIS_PASSWORD"), database = 1 },
+            @default = new { host = Env("REDIS_HOST"), port = Env("REDIS_PORT", 6379), password = Env("REDIS_PASSWORD"), database = 0 },
+            cache = new { host = Env("REDIS_HOST"), port = Env("REDIS_PORT", 6379), password = Env("REDIS_PASSWORD"), database = 1 },
         },
     };
 }

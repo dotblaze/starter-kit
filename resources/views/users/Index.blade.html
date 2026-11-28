@@ -18,6 +18,7 @@
             <thead class="subtle border-b border-default">
                 <tr>
                     <th scope="col" class="px-4 py-3 font-medium">Name</th>
+                    <th scope="col" class="px-4 py-3 font-medium">Initials</th>
                     <th scope="col" class="px-4 py-3 font-medium">Email</th>
                     <th scope="col" class="px-4 py-3 font-medium">Role</th>
                     <th scope="col" class="px-4 py-3 font-medium">Email status</th>
@@ -28,6 +29,7 @@
                 @foreach (var user in Model.Items)
                     <tr class="border-b border-default last:border-b-0">
                         <td class="px-4 py-3 font-medium">{{ user.Name }}</td>
+                        <td class="px-4 py-3">{{ user.Initials }}</td>
                         <td class="px-4 py-3">{{ user.Email }}</td>
                         <td class="px-4 py-3"><span class="role-badge" data-color="{{ user.Role.GetColor() }}">{{ user.Role.GetLabel() }}</span></td>
                         <td class="px-4 py-3 text-muted">{{ user.EmailVerifiedAt is not null ? "Verified" : "Unverified" }}</td>

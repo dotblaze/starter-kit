@@ -19,6 +19,12 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 
+    /// <summary>Computed from the first two name parts; included in JSON, not stored in the database.</summary>
+    [Appends] public string Initials => string.Concat(Name
+        .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(word => System.Globalization.StringInfo.GetNextTextElement(word).ToUpperInvariant()));
+
     public Task DeleteAccount() => DB.Transaction(async () =>
     {
         await Todo.Where(t => t.UserId == Id).Delete();

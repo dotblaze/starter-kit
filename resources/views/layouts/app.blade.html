@@ -33,7 +33,7 @@
                 <a href="https://dotblaze.github.io/docs/documentation" class="sidebar-link">@include('_Icon', "book") Documentation</a>
                 <div class="relative pt-3" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false; $refs.accountToggle.focus()">
                     <button type="button" x-ref="accountToggle" x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="account-menu" class="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-default bg-black/5 text-xs font-medium dark:bg-white/10">{{ string.Concat(Auth.User<User>()!.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0]))) }}</span>
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-default bg-black/5 text-xs font-medium dark:bg-white/10">{{ Auth.User<User>()!.Initials }}</span>
                         <span class="min-w-0 flex-1 truncate font-medium">{{ Auth.User<User>()!.Name }}</span>
                         @include('_Icon', "chevrons")
                     </button>
