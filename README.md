@@ -46,6 +46,16 @@ dotblaze serve
 
 The CLI is optional: the `dotnet run -- <command>` examples below continue to work without it. Frontend dependencies and assets still require `npm ci` and `npm run build`.
 
+### VS Code extension
+
+Install [DotBlaze from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=dotblaze.dotblaze-vscode), or run:
+
+```shell
+code --install-extension dotblaze.dotblaze-vscode
+```
+
+The starter kit recommends this extension and maps `.blade.html` to **DotBlaze Blade** (`dotblaze-blade`), with HTML mappings for Emmet and Tailwind CSS IntelliSense. Existing applications should replace their previous PHP Blade extension recommendation and `blade` language mappings with these settings. Formatting on save remains disabled until a safe mixed HTML/C#/Blade formatter is available.
+
 ## Create your application
 
 Clone the starter kit and install it as a local .NET template:
