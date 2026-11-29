@@ -3,26 +3,31 @@
 @section('title', 'Log in')
 
 @section('form')
-    <h1 class="sr-only">Log in</h1>
+    <div class="mb-7">
+        <div class="subtle mb-4 flex size-11 items-center justify-center rounded-xl border border-default"><x-lucide-log-in class="size-5" /></div>
+        <h1 class="text-2xl font-semibold tracking-tight">Log in</h1>
+        <p class="mt-2 text-sm text-muted">Welcome back. Enter your details to continue.</p>
+    </div>
     <form method="post" action="{{ Route('login') }}" class="space-y-5">
         @csrf
-        @include('_Field', ("Email", "Email", "email", (string?)null, "username"))
+        @include('_Field', ("Email", "Email address", "email", (string?)null, "username"))
         @include('_Field', ("Password", "Password", "password", (string?)null, "current-password"))
-        <label class="flex items-center gap-2 text-sm text-muted"><x-ui.checkbox type="checkbox" name="Remember" value="true" /> Remember me</label>
-        <div class="flex flex-wrap items-center justify-end gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-sm text-muted"><x-ui.checkbox type="checkbox" name="Remember" value="true" /> Remember me</label>
             <a href="{{ Route('password.request') }}" class="text-link text-sm">Forgot your password?</a>
-            <x-ui.button type="submit" variant="primary" class="text-xs tracking-widest uppercase">Log in</x-ui.button>
         </div>
+        <x-ui.button type="submit" variant="primary" class="w-full"><x-lucide-log-in class="icon" /> Log in</x-ui.button>
     </form>
     @if (Socialite.Configured("github") || Socialite.Configured("google"))
-        <div class="mt-6 flex flex-wrap gap-2 border-t border-default pt-6 text-sm">
+        <div class="my-6 flex items-center gap-3"><span class="flex-1 border-t border-default"></span><span class="text-xs text-muted">Or continue with</span><span class="flex-1 border-t border-default"></span></div>
+        <div class="grid gap-3">
             @if (Socialite.Configured("github"))
-                <a href="{{ Route('socialite.redirect', new { provider = "github" }) }}" class="ui-button ui-button-secondary">Log in with GitHub</a>
+                <a href="{{ Route('socialite.redirect', new { provider = "github" }) }}" class="ui-button ui-button-secondary"><x-lucide-github class="icon" /> Log in with GitHub</a>
             @endif
             @if (Socialite.Configured("google"))
-                <a href="{{ Route('socialite.redirect', new { provider = "google" }) }}" class="ui-button ui-button-secondary">Log in with Google</a>
+                <a href="{{ Route('socialite.redirect', new { provider = "google" }) }}" class="ui-button ui-button-secondary"><x-lucide-log-in class="icon" /> Log in with Google</a>
             @endif
         </div>
     @endif
-    <p class="mt-6 text-center text-sm text-muted">Don't have an account? <a href="{{ Route("register") }}" class="text-link">Sign up</a></p>
+    <p class="mt-7 border-t border-default pt-5 text-center text-sm text-muted">Don't have an account? <a href="{{ Route("register") }}" class="text-link">Sign up</a></p>
 @endsection

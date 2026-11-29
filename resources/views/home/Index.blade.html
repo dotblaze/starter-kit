@@ -4,49 +4,64 @@
 @section('title', 'Welcome')
 
 @section('body')
-    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-6 sm:px-8">
-        <nav aria-label="Main navigation" class="flex flex-wrap items-center justify-end gap-2">
-            <div x-data class="inline-flex gap-1 rounded-lg p-1 subtle" role="group" aria-label="Color theme">
-                <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'light'" x-on:click="$store.appearance.set('light')">@include('_Icon', "sun") Light</button>
-                <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'dark'" x-on:click="$store.appearance.set('dark')">@include('_Icon', "moon") Dark</button>
-            </div>
-            @auth
-                <a href="{{ Route("dashboard") }}" class="ui-button ui-button-secondary">Dashboard</a>
-            @else
-                <a href="{{ Route("login") }}" class="ui-button ui-button-secondary border-transparent">Log in</a>
-                <a href="{{ Route("register") }}" class="ui-button ui-button-secondary">Register</a>
-            @endauth
-        </nav>
-        <main id="content" tabindex="-1" class="flex flex-1 flex-col justify-center py-12 sm:py-16">
+    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-5 py-6 sm:px-8">
+        <header class="flex flex-wrap items-center justify-between gap-5">
+            <a href="{{ Route("home") }}" aria-label="DotBlaze home" class="inline-flex items-center gap-3">
+                <img src="~/logo.svg" alt="" width="36" height="36" class="size-9" />
+                <span class="text-lg font-semibold tracking-tight">DotBlaze</span>
+            </a>
+            <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-2">
+                <div x-data class="inline-flex gap-1 rounded-lg border border-default p-1 subtle" role="group" aria-label="Color theme">
+                    <button type="button" aria-label="Light theme" class="appearance-button rounded-md p-2" x-bind:aria-pressed="$store.appearance.mode === 'light'" x-on:click="$store.appearance.set('light')"><x-lucide-sun class="icon" /></button>
+                    <button type="button" aria-label="Dark theme" class="appearance-button rounded-md p-2" x-bind:aria-pressed="$store.appearance.mode === 'dark'" x-on:click="$store.appearance.set('dark')"><x-lucide-moon class="icon" /></button>
+                    <button type="button" aria-label="System theme" class="appearance-button rounded-md p-2" x-bind:aria-pressed="$store.appearance.mode === 'system'" x-on:click="$store.appearance.set('system')"><x-lucide-monitor class="icon" /></button>
+                </div>
+                @auth
+                    <a href="{{ Route("dashboard") }}" class="ui-button ui-button-primary"><x-lucide-layout-dashboard class="icon" /> Dashboard</a>
+                @else
+                    <a href="{{ Route("login") }}" class="ui-button ui-button-ghost"><x-lucide-log-in class="icon" /> Log in</a>
+                    <a href="{{ Route("register") }}" class="ui-button ui-button-secondary"><x-lucide-user-plus class="icon" /> Register</a>
+                @endauth
+            </nav>
+        </header>
+        <main id="content" tabindex="-1" class="flex flex-1 flex-col justify-center py-10 sm:py-16">
             @include('_Status')
-            <div class="grid overflow-hidden rounded-lg border border-default shadow-xs lg:grid-cols-2">
-                <section class="flex flex-col justify-center px-8 py-12 sm:px-14 sm:py-16">
-                    <img src="~/images/logo.svg" alt="DotBlaze" width="555" height="132" class="mb-8 h-auto w-56 max-w-full" />
-                    <h1 class="text-base font-medium">Let's get started</h1>
-                    <p class="mt-1 leading-6 text-muted">Build something great with DotBlaze.<br />We suggest starting with the following.</p>
-                    <ul class="my-7">
-                        <li class="relative flex items-center gap-4 py-2 before:absolute before:top-7 before:bottom-0 before:left-[7px] before:border-l before:border-default">
-                            <span class="relative flex size-4 shrink-0 items-center justify-center rounded-full border border-default surface shadow-xs"><span class="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></span></span>
-                            <span>Read the <a href="https://dotblaze.github.io/docs/documentation" class="inline-flex items-center gap-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#ff7557]">Documentation @include('_Icon', "arrow")</a></span>
-                        </li>
-                        <li class="relative flex items-center gap-4 py-2 before:absolute before:top-0 before:left-[7px] before:h-3 before:border-l before:border-default">
-                            <span class="relative flex size-4 shrink-0 items-center justify-center rounded-full border border-default surface shadow-xs"><span class="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></span></span>
-                            <span>Explore the <a href="https://dotblaze.github.io/docs/installation" class="inline-flex items-center gap-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#ff7557]">Getting started guide @include('_Icon', "arrow")</a></span>
-                        </li>
-                    </ul>
-                    <div>
+            <div class="grid overflow-hidden rounded-2xl border border-default surface lg:grid-cols-2">
+                <section class="flex flex-col justify-center p-7 sm:p-12">
+                    <p class="mb-5 inline-flex items-center gap-2 text-xs font-medium tracking-widest text-muted uppercase"><x-lucide-sparkles class="icon" /> Your next project starts here</p>
+                    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Let's get started</h1>
+                    <p class="mt-5 max-w-md text-base leading-7 text-muted">Build something great with DotBlaze. The familiarity of Blade, the power of .NET, and a starting point you can make your own.</p>
+                    <div class="mt-8 flex flex-wrap gap-3">
                         @auth
-                            <a href="{{ Route("dashboard") }}" class="ui-button ui-button-primary">Open dashboard</a>
+                            <a href="{{ Route("dashboard") }}" class="ui-button ui-button-primary"><x-lucide-layout-dashboard class="icon" /> Open dashboard</a>
                         @else
-                            <a href="{{ Route("register") }}" class="ui-button ui-button-primary">Start building</a>
+                            <a href="{{ Route("register") }}" class="ui-button ui-button-primary"><x-lucide-rocket class="icon" /> Start building</a>
                         @endauth
+                        <a href="https://dotblaze.github.io/docs/documentation" class="ui-button ui-button-secondary"><x-lucide-book-open class="icon" /> Documentation</a>
+                    </div>
+                    <div class="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-default pt-5 text-xs text-muted">
+                        <span class="inline-flex items-center gap-2"><x-lucide-code-xml class="icon" /> Blade views</span>
+                        <span class="inline-flex items-center gap-2"><x-lucide-shield-check class="icon" /> Authentication</span>
+                        <span class="inline-flex items-center gap-2"><x-lucide-palette class="icon" /> Light & dark</span>
                     </div>
                 </section>
-                <div class="flex order-first min-h-72 items-center justify-center overflow-hidden border-b border-default bg-[#fff2f2] p-8 lg:order-last lg:min-h-[440px] lg:border-b-0 lg:border-l dark:bg-[#260a0a]">
-                    <img src="~/images/welcome.svg" alt="A geometric illustration of the DotBlaze mark in coral, pink, and amber" width="540" height="460" class="welcome-illustration h-auto w-full max-w-md" />
+                <div class="flex min-h-64 items-center justify-center overflow-hidden border-t border-default bg-[#fff2f2] p-8 lg:border-t-0 lg:border-l dark:bg-[#260a0a]">
+                    <img src="~/images/welcome.svg" alt="A geometric illustration of the DotBlaze mark in coral, pink, and amber" width="540" height="460" class="welcome-illustration h-auto w-full max-w-sm" />
                 </div>
             </div>
-            <p class="mt-5 text-center text-xs text-muted">The familiarity of Blade. The power of .NET.</p>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <a href="https://dotblaze.github.io/docs/installation" class="group flex items-start gap-4 rounded-xl border border-default p-5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900">
+                    <span class="subtle flex size-10 shrink-0 items-center justify-center rounded-lg border border-default"><x-lucide-terminal class="size-5" /></span>
+                    <div class="min-w-0 flex-1"><h2 class="font-medium">Getting started guide</h2><p class="mt-1 text-sm text-muted">Set up your environment and start building.</p></div>
+                    <x-lucide-arrow-up-right class="icon text-muted" />
+                </a>
+                <a href="https://github.com/dotblaze/starter-kit" class="group flex items-start gap-4 rounded-xl border border-default p-5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900">
+                    <span class="subtle flex size-10 shrink-0 items-center justify-center rounded-lg border border-default"><x-lucide-github class="size-5" /></span>
+                    <div class="min-w-0 flex-1"><h2 class="font-medium">Explore the source</h2><p class="mt-1 text-sm text-muted">Make this starter kit your own.</p></div>
+                    <x-lucide-arrow-up-right class="icon text-muted" />
+                </a>
+            </div>
         </main>
+        <footer class="pb-2 text-center text-xs text-muted">Built with DotBlaze · Blade + .NET</footer>
     </div>
 @endsection

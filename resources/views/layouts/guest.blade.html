@@ -6,8 +6,9 @@
 
 @section('body')
     <main id="content" tabindex="-1" class="auth-background flex min-h-screen flex-col items-center justify-center px-5 py-12 sm:py-16">
-        <a href="{{ Route("home") }}" aria-label="DotBlaze home" class="mb-8">
-            <img src="~/logo.svg" alt="DotBlaze" width="64" height="64" class="brand-icon size-16" />
+        <a href="{{ Route("home") }}" aria-label="DotBlaze home" class="mb-7 inline-flex items-center gap-3">
+            <img src="~/logo.svg" alt="" width="40" height="40" class="brand-icon size-10" />
+            <span class="text-lg font-semibold tracking-tight">DotBlaze</span>
         </a>
         <div class="w-full max-w-md rounded-xl border border-default surface px-6 py-7 shadow-sm sm:px-8">
             @include('_Status')
@@ -19,5 +20,6 @@
                 </form>
             @endauth
         </div>
+        <a href="{{ Route("home") }}" class="mt-6 inline-flex items-center gap-2 text-sm text-link"><x-lucide-arrow-left class="icon" /> Back to home</a>
     </main>
 @endsection

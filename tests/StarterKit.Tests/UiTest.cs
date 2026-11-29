@@ -6,6 +6,39 @@ namespace StarterKit.Tests;
 [Collection("app")]
 public class UiTest(StarterApp app) : IClassFixture<StarterApp>
 {
+    [Theory]
+    [InlineData("/", "Let's get started")]
+    [InlineData("/login", "Log in")]
+    [InlineData("/register", "Register")]
+    public async Task Public_pages_show_headings_and_icons_on_primary_actions(string path, string heading)
+    {
+        using var browser = app.Browser();
+        var html = await browser.GetStringAsync(path);
+        var document = new HtmlParser().ParseDocument(html);
+        var title = Assert.Single(document.QuerySelectorAll("h1"));
+        Assert.Equal(heading, title.TextContent.Trim());
+        Assert.DoesNotContain("sr-only", title.ClassList);
+        var actions = document.QuerySelectorAll("main .ui-button-primary");
+        Assert.NotEmpty(actions);
+        foreach (var action in actions)
+        {
+            Assert.NotNull(action.QuerySelector("svg[aria-hidden=true]"));
+            Assert.False(string.IsNullOrWhiteSpace(action.TextContent));
+        }
+        Assert.DoesNotContain("<x-lucide-", html);
+        Assert.DoesNotContain("<x-ui.", html);
+        if (path == "/")
+        {
+            Assert.Equal(3, document.QuerySelectorAll("[aria-label='Color theme'] button[aria-label]").Length);
+            Assert.NotNull(document.QuerySelector("main a[href='/register']"));
+        }
+        else
+        {
+            Assert.NotNull(document.QuerySelector($"form[action='{path}'] input[name=__RequestVerificationToken]"));
+            Assert.NotNull(document.QuerySelector("input[type=password][required]"));
+        }
+    }
+
     [Fact]
     public async Task Login_uses_UI_controls_without_losing_form_semantics()
     {
