@@ -12,7 +12,7 @@
         @include('_Field', ("PasswordConfirmation", "Confirm password", "password", (string?)null, "new-password"))
         <div class="flex flex-wrap items-center justify-end gap-4 pt-1">
             <a href="{{ Route("login") }}" class="text-link text-sm">Already registered?</a>
-            <button type="submit" class="btn btn-primary text-xs tracking-widest uppercase">Register</button>
+            <x-ui.button type="submit" variant="primary" class="text-xs tracking-widest uppercase">Register</x-ui.button>
         </div>
     </form>
 @endsection

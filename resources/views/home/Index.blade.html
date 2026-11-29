@@ -11,10 +11,10 @@
                 <button type="button" class="appearance-button flex items-center gap-2 rounded-md px-3 py-2 text-sm" x-bind:aria-pressed="$store.appearance.mode === 'dark'" x-on:click="$store.appearance.set('dark')">@include('_Icon', "moon") Dark</button>
             </div>
             @auth
-                <a href="{{ Route("dashboard") }}" class="btn">Dashboard</a>
+                <a href="{{ Route("dashboard") }}" class="ui-button ui-button-secondary">Dashboard</a>
             @else
-                <a href="{{ Route("login") }}" class="btn border-transparent">Log in</a>
-                <a href="{{ Route("register") }}" class="btn">Register</a>
+                <a href="{{ Route("login") }}" class="ui-button ui-button-secondary border-transparent">Log in</a>
+                <a href="{{ Route("register") }}" class="ui-button ui-button-secondary">Register</a>
             @endauth
         </nav>
         <main id="content" tabindex="-1" class="flex flex-1 flex-col justify-center py-12 sm:py-16">
@@ -36,9 +36,9 @@
                     </ul>
                     <div>
                         @auth
-                            <a href="{{ Route("dashboard") }}" class="btn btn-primary">Open dashboard</a>
+                            <a href="{{ Route("dashboard") }}" class="ui-button ui-button-primary">Open dashboard</a>
                         @else
-                            <a href="{{ Route("register") }}" class="btn btn-primary">Start building</a>
+                            <a href="{{ Route("register") }}" class="ui-button ui-button-primary">Start building</a>
                         @endauth
                     </div>
                 </section>

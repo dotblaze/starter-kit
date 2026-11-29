@@ -8,19 +8,19 @@
         @csrf
         @include('_Field', ("Email", "Email", "email", (string?)null, "username"))
         @include('_Field', ("Password", "Password", "password", (string?)null, "current-password"))
-        <label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="Remember" value="true" class="size-4 rounded accent-zinc-800" /> Remember me</label>
+        <label class="flex items-center gap-2 text-sm text-muted"><x-ui.checkbox type="checkbox" name="Remember" value="true" /> Remember me</label>
         <div class="flex flex-wrap items-center justify-end gap-4">
             <a href="{{ Route('password.request') }}" class="text-link text-sm">Forgot your password?</a>
-            <button type="submit" class="btn btn-primary text-xs tracking-widest uppercase">Log in</button>
+            <x-ui.button type="submit" variant="primary" class="text-xs tracking-widest uppercase">Log in</x-ui.button>
         </div>
     </form>
     @if (Socialite.Configured("github") || Socialite.Configured("google"))
         <div class="mt-6 flex flex-wrap gap-2 border-t border-default pt-6 text-sm">
             @if (Socialite.Configured("github"))
-                <a href="{{ Route('socialite.redirect', new { provider = "github" }) }}" class="btn">Log in with GitHub</a>
+                <a href="{{ Route('socialite.redirect', new { provider = "github" }) }}" class="ui-button ui-button-secondary">Log in with GitHub</a>
             @endif
             @if (Socialite.Configured("google"))
-                <a href="{{ Route('socialite.redirect', new { provider = "google" }) }}" class="btn">Log in with Google</a>
+                <a href="{{ Route('socialite.redirect', new { provider = "google" }) }}" class="ui-button ui-button-secondary">Log in with Google</a>
             @endif
         </div>
     @endif

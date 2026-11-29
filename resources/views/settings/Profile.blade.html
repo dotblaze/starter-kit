@@ -13,7 +13,7 @@
             @if (!Model.HasVerifiedEmail())
                 <p class="text-sm text-muted">Your email address is unverified. <a href="{{ Route("verification.notice") }}" class="text-link">Verify your email address.</a></p>
             @endif
-            <button type="submit" class="btn btn-primary">Save</button>
+            <x-ui.button type="submit" variant="primary">Save</x-ui.button>
         </form>
     </section>
     <section class="mt-10" x-data x-init="{{ Error("DeletePassword") is not null ? "$refs.deleteDialog.showModal()" : "" }}">
@@ -22,7 +22,7 @@
         <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
             <p class="font-medium text-red-800 dark:text-red-300">Please proceed with caution</p>
             <p class="mt-1 text-sm text-red-700 dark:text-red-400">This cannot be undone. Your account will be permanently deleted.</p>
-            <button type="button" class="btn btn-danger mt-4" x-on:click="$refs.deleteDialog.showModal()">Delete account</button>
+            <x-ui.button type="button" variant="danger" class="mt-4" x-on:click="$refs.deleteDialog.showModal()">Delete account</x-ui.button>
         </div>
         <dialog x-ref="deleteDialog" aria-labelledby="delete-title" aria-describedby="delete-description" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-default p-6 shadow-xl">
             <h2 id="delete-title" class="text-lg font-semibold">Are you sure you want to delete your account?</h2>
@@ -32,8 +32,8 @@
                 @method('DELETE')
                 @include('_Field', ("DeletePassword", "Password", "password", (string?)null, "current-password"))
                 <div class="flex flex-wrap justify-end gap-3">
-                    <button type="button" class="btn" x-on:click="$refs.deleteDialog.close()">Cancel</button>
-                    <button type="submit" class="btn btn-danger">Delete account</button>
+                    <x-ui.button type="button" variant="secondary" x-on:click="$refs.deleteDialog.close()">Cancel</x-ui.button>
+                    <x-ui.button type="submit" variant="danger">Delete account</x-ui.button>
                 </div>
             </form>
         </dialog>

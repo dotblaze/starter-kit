@@ -4,44 +4,78 @@
 @section('title', 'Manage user')
 
 @section('content')
-    <div class="max-w-xl">
-        <a href="{{ Route("users.index") }}" class="text-link">Back to users</a>
-        <h1 class="mt-5 text-xl font-semibold">{{ Model.Id == 0 ? "Add user" : "Edit user" }}</h1>
-        <p class="mt-1 text-muted">New accounts and changed email addresses require email verification.</p>
-        <form method="post" action="{{ Model.Id == 0 ? Route("users.store") : Route("users.update", new { id = Model.Id }) }}" class="mt-6 space-y-5">
+    <div class="mx-auto max-w-3xl">
+        <a href="{{ Route("users.index") }}" class="text-link inline-flex items-center gap-2 text-sm"><x-lucide-arrow-left class="icon" /> Back to users</a>
+        <div class="mt-6 mb-7 flex items-start gap-4">
+            <div class="subtle flex size-12 shrink-0 items-center justify-center rounded-xl border border-default">
+                @if (Model.Id == 0)
+                    <x-lucide-user-plus class="size-6" />
+                @else
+                    <x-lucide-user-pen class="size-6" />
+                @endif
+            </div>
+            <div>
+                <h1 class="text-xl font-semibold tracking-tight">{{ Model.Id == 0 ? "Add user" : "Edit user" }}</h1>
+                <p class="mt-1 text-sm text-muted">{{ Model.Id == 0 ? "Create an account and choose its access level." : "Manage account details, access, and password." }}</p>
+            </div>
+        </div>
+        <form method="post" action="{{ Model.Id == 0 ? Route("users.store") : Route("users.update", new { id = Model.Id }) }}" class="overflow-hidden rounded-xl border border-default surface">
             @csrf
             @if (Model.Id != 0)
                 @method('PUT')
             @endif
-            @include('_Field', ("Name", "Name", "text", Model.Name, "name"))
-            @include('_Field', ("Email", "Email", "email", Model.Email, "email"))
-            <div>
-                <label for="Role" class="block text-sm font-medium">Role</label>
-                <select id="Role" name="Role" class="form-input" aria-invalid="{{ Error("Role") is not null ? "true" : "false" }}" aria-describedby="Role-error">
-                    @foreach (var role in Enum.GetValues<Role>())
-                        <option value="{{ role.GetValue() }}" selected="{{ (Old("Role") ?? Model.Role.GetValue()) == role.GetValue() }}">{{ role.GetLabel() }}</option>
-                    @endforeach
-                </select>
-                <span id="Role-error" class="field-error">@error("Role") {{ message }} @enderror</span>
+            <fieldset class="min-w-0 p-5 sm:p-6" aria-labelledby="account-heading">
+                <h2 id="account-heading" class="flex items-center gap-2 font-medium"><x-lucide-user-round class="icon text-muted" /> Account details</h2>
+                <p class="mt-1 text-sm text-muted">New accounts and changed email addresses require email verification.</p>
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                    @include('_Field', ("Name", "Full name", "text", Model.Name, "name"))
+                    @include('_Field', ("Email", "Email address", "email", Model.Email, "email"))
+                    <div class="sm:col-span-2">
+                        <label for="Role" class="flex items-center gap-2 text-sm font-medium"><x-lucide-shield-check class="icon text-muted" /> Role</label>
+                        <x-ui.select id="Role" name="Role" class="mt-2" aria-invalid="{{ Error("Role") is not null ? "true" : "false" }}" aria-describedby="Role-help Role-error">
+                            @foreach (var role in Enum.GetValues<Role>())
+                                <option value="{{ role.GetValue() }}" selected="{{ (Old("Role") ?? Model.Role.GetValue()) == role.GetValue() }}">{{ role.GetLabel() }}</option>
+                            @endforeach
+                        </x-ui.select>
+                        <p id="Role-help" class="mt-2 text-xs text-muted">Admins can manage users. Users can access their dashboard and personal tasks.</p>
+                        <span id="Role-error" class="field-error">@error("Role") {{ message }} @enderror</span>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="min-w-0 border-t border-default p-5 sm:p-6" aria-labelledby="security-heading">
+                <h2 id="security-heading" class="flex items-center gap-2 font-medium"><x-lucide-lock-keyhole class="icon text-muted" /> Security</h2>
+                <p class="mt-1 text-sm text-muted">{{ Model.Id == 0 ? "Set a password for this account." : "Only fill these fields when changing the password." }}</p>
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="Password" class="block text-sm font-medium">Password</label>
+                        <x-ui.input id="Password" name="Password" type="password" autocomplete="new-password" minlength="8" required="{{ Model.Id == 0 }}" class="mt-2" aria-invalid="{{ Error("Password") is not null ? "true" : "false" }}" aria-describedby="Password-help Password-error" />
+                        <p id="Password-help" class="mt-2 text-xs text-muted">{{ Model.Id == 0 ? "At least 8 characters." : "Leave blank to keep the current password." }}</p>
+                        <span id="Password-error" class="field-error">@error("Password") {{ message }} @enderror</span>
+                    </div>
+                    <div>
+                        <label for="PasswordConfirmation" class="block text-sm font-medium">Confirm password</label>
+                        <x-ui.input id="PasswordConfirmation" name="PasswordConfirmation" type="password" autocomplete="new-password" required="{{ Model.Id == 0 }}" class="mt-2" aria-invalid="{{ Error("PasswordConfirmation") is not null ? "true" : "false" }}" aria-describedby="PasswordConfirmation-error" />
+                        <span id="PasswordConfirmation-error" class="field-error">@error("PasswordConfirmation") {{ message }} @enderror</span>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="subtle flex flex-wrap items-center justify-end gap-3 border-t border-default px-5 py-4 sm:px-6">
+                <a href="{{ Route("users.index") }}" class="ui-button ui-button-secondary"><x-lucide-x class="icon" /> Cancel</a>
+                <x-ui.button type="submit" variant="primary">
+                    @if (Model.Id == 0)
+                        <x-lucide-user-plus class="icon" />
+                    @else
+                        <x-lucide-save class="icon" />
+                    @endif
+                    {{ Model.Id == 0 ? "Create user" : "Save changes" }}
+                </x-ui.button>
             </div>
-            <div>
-                <label for="Password" class="block text-sm font-medium">Password</label>
-                <input id="Password" name="Password" type="password" autocomplete="new-password" minlength="8" required="{{ Model.Id == 0 }}" class="form-input" aria-invalid="{{ Error("Password") is not null ? "true" : "false" }}" aria-describedby="Password-help Password-error" />
-                <p id="Password-help" class="mt-1 text-xs text-muted">{{ Model.Id == 0 ? "At least 8 characters." : "Leave blank to keep the current password." }}</p>
-                <span id="Password-error" class="field-error">@error("Password") {{ message }} @enderror</span>
-            </div>
-            <div>
-                <label for="PasswordConfirmation" class="block text-sm font-medium">Confirm password</label>
-                <input id="PasswordConfirmation" name="PasswordConfirmation" type="password" autocomplete="new-password" required="{{ Model.Id == 0 }}" class="form-input" aria-invalid="{{ Error("PasswordConfirmation") is not null ? "true" : "false" }}" aria-describedby="PasswordConfirmation-error" />
-                <span id="PasswordConfirmation-error" class="field-error">@error("PasswordConfirmation") {{ message }} @enderror</span>
-            </div>
-            <button type="submit" class="btn btn-primary">{{ Model.Id == 0 ? "Create user" : "Save changes" }}</button>
         </form>
         @if (Model.Id != 0 && Model.Id != Auth.User<User>()!.Id)
-            <section class="mt-10 border-t border-default pt-6" x-data x-init="{{ Error("DeletePassword") is not null ? "$refs.deleteDialog.showModal()" : "" }}">
-                <h2 class="font-medium">Delete user</h2>
-                <p class="mt-1 text-muted">Permanently delete this account and its tokens and notifications.</p>
-                <button type="button" class="btn btn-danger mt-4" x-on:click="$refs.deleteDialog.showModal()">Delete user</button>
+            <section class="mt-6 rounded-xl border border-red-200 p-5 sm:p-6 dark:border-red-900" x-data x-init="{{ Error("DeletePassword") is not null ? "$refs.deleteDialog.showModal()" : "" }}">
+                <h2 class="flex items-center gap-2 font-medium"><x-lucide-triangle-alert class="icon text-red-600 dark:text-red-400" /> Delete user</h2>
+                <p class="mt-2 text-sm text-muted">Permanently delete this account and its tokens and notifications.</p>
+                <x-ui.button type="button" variant="danger" class="mt-4" x-on:click="$refs.deleteDialog.showModal()"><x-lucide-trash-2 class="icon" /> Delete user</x-ui.button>
                 <dialog x-ref="deleteDialog" aria-labelledby="delete-title" aria-describedby="delete-description" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-default p-6 shadow-xl">
                     <h2 id="delete-title" class="text-lg font-semibold">Delete {{ Model.Name }}?</h2>
                     <p id="delete-description" class="mt-2 text-muted">This cannot be undone. Enter your own admin password to confirm.</p>
@@ -49,9 +83,9 @@
                         @csrf
                         @method('DELETE')
                         @include('_Field', ("DeletePassword", "Your password", "password", (string?)null, "current-password"))
-                        <div class="flex justify-end gap-3">
-                            <button type="button" class="btn" x-on:click="$refs.deleteDialog.close()">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Delete user</button>
+                        <div class="flex flex-wrap justify-end gap-3">
+                            <x-ui.button type="button" variant="secondary" x-on:click="$refs.deleteDialog.close()"><x-lucide-x class="icon" /> Cancel</x-ui.button>
+                            <x-ui.button type="submit" variant="danger"><x-lucide-trash-2 class="icon" /> Delete user</x-ui.button>
                         </div>
                     </form>
                 </dialog>

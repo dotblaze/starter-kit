@@ -290,6 +290,30 @@ Post-login redirects target `/dashboard`. If you change it, update `config/Auth.
 
 The inherited authentication scaffold also includes optional GitHub/Google sign-in and a two-factor login challenge. Social buttons appear only when configured in `config/Services.cs`; two-factor enrollment/settings UI is not included. See [Socialite](https://dotblaze.github.io/docs/socialite) and [two-factor authentication](https://dotblaze.github.io/docs/two-factor).
 
+### UI kit
+
+[DotBlaze.UI](https://dotblaze.github.io/docs/ui) supplies the buttons, inputs, selects, and checkboxes. The published components live in `resources/views/components/ui`; `resources/css/app.css` imports the shared `ui.css`. These native components need no extra JavaScript and preserve the existing Alpine and Live attributes.
+
+```html
+<x-ui.input name="Name" required />
+<x-ui.button type="submit">Save</x-ui.button>
+<x-ui.button variant="secondary">Cancel</x-ui.button>
+```
+
+Buttons default to `type="button"`; submit actions must specify `type="submit"`. Navigation links stay `<a>` elements using `ui-button ui-button-secondary` (or `ui-button-primary`) classes. Keep labels, validation messages, and ARIA attributes wired to their controls.
+
+To add another component, run `dotnet run -- ui component add <name>`, then `npm run build`. Published files are application-owned: upgrading the NuGet package does not overwrite them; merge catalog updates deliberately. Theme variables in `ui.css` support the existing `.dark` appearance mode.
+
+### Icons
+
+[DotBlaze.Icon](https://dotblaze.github.io/docs/icons) is installed at the same version as DotBlaze and auto-discovered. Shared icons use Lucide through `resources/views/_Icon.blade.html`; no sprite, JavaScript, or CDN is required. Add aliases there for dynamic menu icons, or use package tags directly in Blade:
+
+```html
+<x-lucide-heart class="icon" />
+```
+
+Icons are decorative by default. Label icon-only buttons with `aria-label`; for a meaningful standalone icon, put `aria-label` on the icon itself. Heroicons and Feather tags are also available from the package.
+
 ### Sidebar menus
 
 Add platform menu entries in `app/Navigation/Menus.cs`, not in the Blade layout. `Values()` returns typed `MenuItem` entries:
@@ -303,7 +327,7 @@ new(
     Active: (request, user) => request.RouteIs("users.*"))
 ```
 
-`Route` is the named route, `Icon` is a symbol from `wwwroot/icons.svg`, and callbacks control visibility and active state. The layout filters by `Access`, renders the entries, and uses the active item's title in the header. Keep matching rules non-overlapping: the first matching visible entry is active. External links and the account menu remain separate.
+`Route` is the named route, `Icon` is an alias mapped to a Lucide icon in `resources/views/_Icon.blade.html`, and callbacks control visibility and active state. The layout filters by `Access`, renders the entries, and uses the active item's title in the header. Keep matching rules non-overlapping: the first matching visible entry is active. External links and the account menu remain separate.
 
 The sidebar and `RequireMenuAccess` middleware share the same `Access` callback through `Menus.CanAccess`. Attach `menu:<entry route>` explicitly to the protected route or group:
 

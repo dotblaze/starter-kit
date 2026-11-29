@@ -1,2 +1,17 @@
 @model string
-<svg class="icon" aria-hidden="true"><use href="{{ Context.Request.PathBase }}/icons.svg#{{ Model }}"></use></svg>
+@switch(Model)
+    @case("home") <x-lucide-house class="icon" /> @break
+    @case("folder") <x-lucide-folder-code class="icon" /> @break
+    @case("book") <x-lucide-book-open class="icon" /> @break
+    @case("settings") <x-lucide-settings class="icon" /> @break
+    @case("chevrons") <x-lucide-chevrons-up-down class="icon" /> @break
+    @case("panel") <x-lucide-panel-left class="icon" /> @break
+    @case("close") <x-lucide-x class="icon" /> @break
+    @case("logout") <x-lucide-log-out class="icon" /> @break
+    @case("user") <x-lucide-user class="icon" /> @break
+    @case("sun") <x-lucide-sun class="icon" /> @break
+    @case("moon") <x-lucide-moon class="icon" /> @break
+    @case("monitor") <x-lucide-monitor class="icon" /> @break
+    @case("arrow") <x-lucide-arrow-up-right class="icon" /> @break
+    @case("check") <x-lucide-check class="icon" /> @break
+@endswitch

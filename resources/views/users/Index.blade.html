@@ -10,7 +10,7 @@
             <h1 class="text-xl font-semibold tracking-tight">Users</h1>
             <p class="mt-1 text-muted">Manage user accounts and roles.</p>
         </div>
-        <a href="{{ Route("users.create") }}" class="btn btn-primary">Add user</a>
+        <a href="{{ Route("users.create") }}" class="ui-button ui-button-primary"><x-lucide-user-plus class="icon" /> Add user</a>
     </div>
     <div class="overflow-x-auto rounded-xl border border-default">
         <table class="w-full text-left text-sm">
@@ -35,10 +35,10 @@
                         <td class="px-4 py-3 text-muted">{{ user.EmailVerifiedAt is not null ? "Verified" : "Unverified" }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="flex justify-end gap-2">
-                                <a href="{{ Route("users.edit", new { id = user.Id }) }}" class="btn" aria-label="Edit {{ user.Name }}">Edit</a>
+                                <a href="{{ Route("users.edit", new { id = user.Id }) }}" class="ui-button ui-button-secondary" aria-label="Edit {{ user.Name }}"><x-lucide-pencil class="icon" /> Edit</a>
                                 <form method="post" action="{{ Route("users.notify", new { id = user.Id }) }}" data-notify-form>
                                     @csrf
-                                    <button type="submit" class="btn" aria-label="Notify {{ user.Name }}">Notify</button>
+                                    <x-ui.button type="submit" variant="secondary" aria-label="Notify {{ user.Name }}"><x-lucide-bell class="icon" /> <span data-notify-label>Notify</span></x-ui.button>
                                 </form>
                             </div>
                         </td>
@@ -54,10 +54,10 @@
         <p class="text-muted">{{ Model.Total }} users · Page {{ Model.CurrentPage }} of {{ Model.LastPage }}</p>
         <nav aria-label="Users pagination" class="flex gap-2">
             @if (!Model.OnFirstPage)
-                <a href="{{ Model.PreviousPageUrl }}" class="btn">Previous</a>
+                <a href="{{ Model.PreviousPageUrl }}" class="ui-button ui-button-secondary"><x-lucide-chevron-left class="icon" /> Previous</a>
             @endif
             @if (Model.HasMorePages)
-                <a href="{{ Model.NextPageUrl }}" class="btn">Next</a>
+                <a href="{{ Model.NextPageUrl }}" class="ui-button ui-button-secondary">Next <x-lucide-chevron-right class="icon" /></a>
             @endif
         </nav>
     </div>

@@ -1,12 +1,12 @@
 @model (string Name, string Label, string Type, string? Value, string Autocomplete)
 <div>
     <label for="{{ Model.Name }}" class="block text-sm font-medium">{{ Model.Label }}</label>
-    <input id="{{ Model.Name }}" type="{{ Model.Type }}" name="{{ Model.Name }}"
+    <x-ui.input id="{{ Model.Name }}" type="{{ Model.Type }}" name="{{ Model.Name }}"
            value="{{ Model.Type == "password" ? "" : Old(Model.Name) ?? Model.Value }}"
            autocomplete="{{ Model.Autocomplete }}" required
            aria-invalid="{{ Error(Model.Name) is not null ? "true" : "false" }}"
            aria-describedby="{{ Model.Name }}-error"
-           class="form-input" />
+           class="mt-2" />
     <span id="{{ Model.Name }}-error" class="field-error">
     @error(Model.Name)
         {{ message }}

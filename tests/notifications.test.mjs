@@ -8,7 +8,12 @@ const source = readFileSync(new URL('../wwwroot/js/notifications.js', import.met
 function browser({ failure = false } = {}) {
     let receive, submit;
     const children = [];
-    const button = { disabled: false, textContent: 'Notify' };
+    const label = { textContent: 'Notify' };
+    const button = {
+        disabled: false,
+        querySelector: selector => selector === '[data-notify-label]' ? label : null,
+        set textContent(_) { assert.fail('Updating the whole button would remove its icon'); },
+    };
     const form = {
         action: '/users/1/notify',
         querySelector: () => button,
@@ -44,7 +49,7 @@ function browser({ failure = false } = {}) {
         FormData: class {}, console,
         fetch: async () => ({ ok: !failure, redirected: false, json: async () => ({ message: 'Broadcast sent.' }) }),
     });
-    return { children, receive, button, submit: () => submit({ preventDefault() {} }) };
+    return { children, receive, button, label, submit: () => submit({ preventDefault() {} }) };
 }
 
 test('notifications render as text, can be dismissed and keep a bounded stack', () => {
@@ -65,12 +70,12 @@ test('Notify reports success or failure without leaving the button disabled', as
     await app.submit();
     assert.equal(app.children[0].message.textContent, 'Broadcast sent.');
     assert.equal(app.children[0].title.textContent, 'Notification dispatched');
-    assert.equal(app.button.textContent, 'Notify');
+    assert.equal(app.label.textContent, 'Notify');
     assert.equal(app.button.disabled, false);
     const failed = browser({ failure: true });
     await failed.submit();
     assert.match(failed.children[0].message.textContent, /Could not dispatch/);
     assert.equal(failed.children[0].title.textContent, 'Notification failed');
-    assert.equal(failed.button.textContent, 'Notify');
+    assert.equal(failed.label.textContent, 'Notify');
     assert.equal(failed.button.disabled, false);
 });

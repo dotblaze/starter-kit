@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./ui.css";
+
 @source "../views";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -44,23 +46,8 @@
     .border-default { border-color: var(--border); }
     .surface { background: var(--background); }
     .subtle { background: var(--subtle); }
-    .btn {
-        @apply inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors;
-        border-color: var(--border);
-    }
-    .btn:hover { background: var(--hover); }
-    .btn-primary { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent); opacity: .88; }
-    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .btn-danger:hover { background: #b91c1c; }
     .text-link { @apply underline underline-offset-4 transition-colors; color: var(--muted); }
     .text-link:hover { color: var(--foreground); }
-    .form-input {
-        @apply mt-2 block h-10 w-full rounded-md border px-3 py-2 text-sm shadow-xs transition-shadow;
-        color: var(--foreground); background: var(--background); border-color: var(--border);
-    }
-    .form-input:focus { outline: 2px solid var(--foreground); outline-offset: 2px; }
-    .form-input[aria-invalid="true"] { border-color: #dc2626; }
     .field-error { @apply mt-1 block text-sm text-red-600 dark:text-red-400; }
     .sidebar-link {
         @apply flex min-h-9 items-center gap-2.5 rounded-md px-3 py-2 text-sm;

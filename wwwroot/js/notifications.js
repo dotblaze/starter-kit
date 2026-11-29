@@ -24,8 +24,9 @@
             const button = form.querySelector('button');
             if (button.disabled) return;
             button.disabled = true;
-            const label = button.textContent;
-            button.textContent = 'Sending…';
+            const label = button.querySelector('[data-notify-label]');
+            const originalLabel = label.textContent;
+            label.textContent = 'Sending…';
             try {
                 const response = await fetch(form.action, {
                     method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
@@ -36,7 +37,7 @@
             } catch {
                 showToast('Notification failed', 'Could not dispatch notification. Refresh or try again later.');
             } finally {
-                button.textContent = label;
+                label.textContent = originalLabel;
                 button.disabled = false;
             }
         });

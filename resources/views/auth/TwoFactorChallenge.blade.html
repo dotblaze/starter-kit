@@ -10,11 +10,11 @@
         <p class="text-sm text-muted" x-show="recovery" x-cloak>Enter one of your recovery codes.</p>
         <div x-show="!recovery">
             <label for="code" class="mb-2 block text-sm font-medium">Authentication code</label>
-            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" x-bind:disabled="recovery" aria-describedby="code-error" autofocus class="form-input" placeholder="123456" />
+            <x-ui.input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" x-bind:disabled="recovery" aria-describedby="code-error" autofocus class="mt-2" placeholder="123456" />
         </div>
         <div x-show="recovery" x-cloak>
             <label for="recovery_code" class="mb-2 block text-sm font-medium">Recovery code</label>
-            <input id="recovery_code" name="recovery_code" autocomplete="off" x-bind:disabled="!recovery" aria-describedby="code-error" class="form-input" placeholder="abcdefghij-klmnopqrst" />
+            <x-ui.input id="recovery_code" name="recovery_code" autocomplete="off" x-bind:disabled="!recovery" aria-describedby="code-error" class="mt-2" placeholder="abcdefghij-klmnopqrst" />
         </div>
         <p id="code-error" class="field-error">
             @error('Code')
@@ -24,7 +24,7 @@
         <div class="flex items-center justify-between">
             <button type="button" class="text-link text-sm" x-on:click="recovery = !recovery"
                     x-text="recovery ? 'Use an authentication code' : 'Use a recovery code'">Use a recovery code</button>
-            <button type="submit" class="btn btn-primary">Log in</button>
+            <x-ui.button type="submit" variant="primary">Log in</x-ui.button>
         </div>
     </form>
 @endsection
