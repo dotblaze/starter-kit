@@ -228,9 +228,14 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
     }
 
     [Fact]
-    public async Task Testing_environment_keeps_exception_diagnostics()
+    public async Task Testing_with_debug_enabled_keeps_exception_diagnostics()
     {
-        await using var testing = app.WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+        await using var testing = app.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["app:debug"] = "true" }));
+        });
         using var browser = testing.CreateClient();
         browser.DefaultRequestHeaders.Accept.ParseAdd("text/html");
         using var response = await browser.GetAsync("/_tests/errors/boom");
@@ -247,6 +252,7 @@ public class ProductionErrorApp : StarterApp
     protected override void Settings(IDictionary<string, string?> settings)
     {
         base.Settings(settings);
+        settings["app:debug"] = "false";
         settings["app:maintenance:driver"] = "cache";
         settings["app:maintenance:store"] = "memory";
     }

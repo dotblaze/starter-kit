@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.3.2** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 

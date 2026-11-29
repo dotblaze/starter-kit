@@ -86,7 +86,7 @@ public class RoleTest(StarterApp app) : IClassFixture<StarterApp>
         await legacy.Run(async () =>
         {
             await DB.Statement("UPDATE migrations SET batch = 2 WHERE migration IN ('2026_11_28_000000_add_role_to_users_table', '2026_11_28_000001_normalize_user_roles')");
-            var migrator = legacy.Services.GetRequiredService<Migrator>();
+            var migrator = ServiceScope.Current.GetRequiredService<Migrator>();
             Assert.Equal(2, (await migrator.Rollback()).Count);
             await DB.Statement("INSERT INTO users (name, email, password) VALUES ({0}, {1}, {2})",
                 "Legacy User", "legacy@example.com", Hash.Make("legacy-password"));
