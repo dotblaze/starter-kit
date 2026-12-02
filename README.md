@@ -187,6 +187,10 @@ Keep `APP_URL` in `.env` equal to the application's URL so that emailed links po
 
 For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once and watches the Tailwind stylesheet. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
 
+## DotBlaze.Panel example
+
+Sign in with the seeded admin account and open **Admin Panel** in the sidebar, or visit `/admin`. The dashboard shows the total number of registered accounts. The panel provider in `app/Providers/Panel/AdminPanelProvider.cs` checks the same admin permission as the sidebar and registers the `AccountStats` widget from `app/Panel/Widgets`.
+
 ## Live Component example: ToDo List
 
 Open **ToDo List** in the sidebar (`/todos`) after logging in as either Admin or User. Add a task, mark it completed/active, filter the list, and delete with confirmation—all without a page reload. Tasks persist in the database, are private to their owner, and are listed 10 per page. Titles are limited to 255 characters. JavaScript is required for this interactive example.

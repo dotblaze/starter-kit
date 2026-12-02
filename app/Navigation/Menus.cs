@@ -28,6 +28,12 @@ public static class Menus
             Icon: "user",
             Access: user => user.Role == Role.Admin,
             Active: (request, _) => request.RouteIs("users.*")),
+        new(
+            Title: "Admin Panel",
+            Route: "panel.admin.index",
+            Icon: "home",
+            Access: user => user.Role == Role.Admin,
+            Active: (request, _) => request.RouteIs("panel.admin.*")),
     ];
 }
 

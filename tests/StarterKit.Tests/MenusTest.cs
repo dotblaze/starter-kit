@@ -10,7 +10,7 @@ namespace StarterKit.Tests;
 public class MenusTest(StarterApp app) : IClassFixture<StarterApp>
 {
     [Theory]
-    [InlineData(Role.Admin, 3)]
+    [InlineData(Role.Admin, 4)]
     [InlineData(Role.User, 2)]
     public void Menu_access_is_centralized(Role role, int count)
     {
@@ -18,6 +18,21 @@ public class MenusTest(StarterApp app) : IClassFixture<StarterApp>
         Assert.Equal(count, items.Length);
         Assert.Equal(new[] { "Dashboard", "ToDo List" }, items.Take(2).Select(item => item.Title));
         Assert.Equal(role == Role.Admin, items.Any(item => item.Route == "users.index"));
+    }
+
+    [Theory]
+    [InlineData(Role.Admin)]
+    [InlineData(Role.User)]
+    public async Task Admin_panel_protects_account_statistics(Role role)
+    {
+        var user = await app.Run(() => User.Factory().State(u => u.Role = role).Create());
+        var page = await app.Client().ActingAs(user).Get("/admin");
+        if (role == Role.Admin)
+        {
+            page.AssertOk();
+            Assert.Contains("Registered accounts", page.Body);
+        }
+        else page.AssertStatus(403);
     }
 
     [Fact]
