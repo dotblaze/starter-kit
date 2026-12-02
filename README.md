@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.2** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -302,7 +302,7 @@ The inherited authentication scaffold also includes optional GitHub/Google sign-
 
 ### UI kit
 
-[DotBlaze.UI](https://dotblaze.github.io/docs/ui) supplies the buttons, inputs, selects, and checkboxes. The published components live in `resources/views/components/ui`; `resources/css/app.css` imports the shared `ui.css`. These native components need no extra JavaScript and preserve the existing Alpine and Live attributes.
+[DotBlaze.UI](https://dotblaze.github.io/docs/ui) provides built-in Blade components. Use any component directly with an `<x-ui.*>` tag. The base layout calls `{{ UI.Scripts() }}` once to load the installed UI assets, and `resources/css/app.css` imports the shared `ui.css`.
 
 ```html
 <x-ui.input name="Name" required />
@@ -312,7 +312,7 @@ The inherited authentication scaffold also includes optional GitHub/Google sign-
 
 Buttons default to `type="button"`; submit actions must specify `type="submit"`. Navigation links stay `<a>` elements using `ui-button ui-button-secondary` (or `ui-button-primary`) classes. Keep labels, validation messages, and ARIA attributes wired to their controls.
 
-To add another component, run `dotnet run -- ui component add <name>`, then `npm run build`. Published files are application-owned: upgrading the NuGet package does not overwrite them; merge catalog updates deliberately. Theme variables in `ui.css` support the existing `.dark` appearance mode.
+To customize a component, run `dotnet run -- ui component add <name>` and edit the Blade file in `resources/views/components/ui`. The local template takes precedence over the package default. Review local overrides when upgrading DotBlaze.UI.
 
 ### Icons
 

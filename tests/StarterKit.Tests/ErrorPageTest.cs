@@ -243,7 +243,7 @@ public class ErrorPageTest(ProductionErrorApp app) : IClassFixture<ProductionErr
         Assert.Contains("Private exception detail", await response.Content.ReadAsStringAsync());
         using var unavailable = await browser.GetAsync("/_tests/errors/status/503");
         Assert.Equal(HttpStatusCode.ServiceUnavailable, unavailable.StatusCode);
-        Assert.Contains("right back", await unavailable.Content.ReadAsStringAsync());
+        Assert.Contains("Service Unavailable", await unavailable.Content.ReadAsStringAsync());
     }
 }
 
