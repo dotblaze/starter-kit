@@ -1,0 +1,6 @@
+@model DotBlaze.Panel.Pages.PageView
+<section class="card fi-reports-summary">
+    <h2>Summary</h2>
+    <p class="muted">You wrote {{ ((StarterKit.Panel.Pages.Reports)Model.Page).Words }} words in {{ ((StarterKit.Panel.Pages.Reports)Model.Page).Posts }} posts.</p>
+    {{ await Live.Render<StarterKit.Panel.Pages.SendReportNotification>() }}
+</section>

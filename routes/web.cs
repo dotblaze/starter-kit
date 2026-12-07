@@ -22,6 +22,8 @@ public static class Web
         });
         Route.Middleware("auth").Group(() =>
         {
+            Route.Get<NotificationController>("/notifications", c => c.Index).Name("notifications.index");
+            Route.Post<NotificationController>("/notifications/read", c => c.MarkAllRead).Name("notifications.read");
             Route.Get<SettingsController>("/settings/profile", c => c.Profile).Name("profile.edit");
             Route.Patch<SettingsController>("/settings/profile", c => c.UpdateProfile).Name("profile.update");
             Route.Delete<SettingsController>("/settings/profile", c => c.Destroy).Name("profile.destroy").Middleware("throttle:6,1");

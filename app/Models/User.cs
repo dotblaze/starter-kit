@@ -18,6 +18,7 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
     public DateTime? TwoFactorConfirmedAt { get; set; }
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public List<Post> Posts { get; set; } = [];
 
     /// <summary>Computed from the first two name parts; included in JSON, not stored in the database.</summary>
     [Appends] public string Initials => string.Concat(Name
@@ -28,6 +29,7 @@ public class User : Model<User>, IAuthenticatable, INotifiable, ICanResetPasswor
     public Task DeleteAccount() => DB.Transaction(async () =>
     {
         await Todo.Where(t => t.UserId == Id).Delete();
+        await Tag.Where(tag => tag.UserId == Id).Delete();
         await this.Tokens().Delete();
         await this.Notifications().Delete();
         await DB.Table("password_reset_tokens").Where("email", Email).Delete();

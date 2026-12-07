@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.2** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.5** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -87,6 +87,8 @@ dotnet add tests/StarterKit.Tests/StarterKit.Tests.csproj package DotBlaze.Testi
 ```
 
 These commands update the package references and restore dependencies. For a generated application, replace `StarterKit` with your project name. If you use additional DotBlaze packages, update them to the matching release as well.
+
+When upgrading an existing application to 1.4.5, run `dotnet run -- ui component install` to publish the UI bundles and widget stylesheet. Merge any local edits to `resources/css/ui.css` and rebuild with `npm run build`.
 
 ### 3. Upgrade the global CLI (optional)
 
@@ -185,11 +187,13 @@ Before rollback, stop the application and check `dotnet run -- migrate:status`: 
 
 Keep `APP_URL` in `.env` equal to the application's URL so that emailed links point to the right host.
 
-For CSS changes, run `npm run dev` in another terminal. It builds Alpine.js once and watches the Tailwind stylesheet. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
+For CSS changes, run `npm run dev` in another terminal. It copies the SignalR client and watches the Tailwind stylesheet. DotBlaze Live supplies Alpine.js through the base layout. Rebuild/restart .NET after changing compiled Blade views; `dotnet watch` can automate that.
 
 ## DotBlaze.Panel example
 
-Sign in with the seeded admin account and open **Admin Panel** in the sidebar, or visit `/admin`. The dashboard shows the total number of registered accounts. The panel provider in `app/Providers/Panel/AdminPanelProvider.cs` checks the same admin permission as the sidebar and registers the `AccountStats` widget from `app/Panel/Widgets`.
+Sign in with the seeded admin account and open **Admin Panel** in the sidebar, or visit `/admin`. The dashboard includes account statistics, post activity charts, and latest posts. The sidebar provides Posts, Reports, and the SampleApp table, form, schema, wizard, and task showcases. The panel uses the same Admin permission as the sidebar. Each admin manages their own records.
+
+Run `dotnet run -- migrate` to add the panel tables to an existing installation. In Development, `dotnet run -- db:seed` fills the sample admin's empty post list and catalog with demo records.
 
 ## Live Component example: ToDo List
 

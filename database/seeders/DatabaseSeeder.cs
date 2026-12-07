@@ -15,6 +15,13 @@ public class DatabaseSeeder(IHostEnvironment environment) : Seeder
         {
             await CreateSample("Admin", "admin@example.com", Role.Admin);
             await CreateSample("User", "user@example.com", Role.User);
+            var admin = await User.Where(u => u.Email == "admin@example.com").FirstOrFail();
+            if (admin.Role == Role.Admin)
+            {
+                if (!await Post.Where(p => p.UserId == admin.Id).Exists())
+                    await Post.Factory().For(admin).CreateMany(12);
+                await CatalogProductSeeder.Seed(admin.Id);
+            }
         });
     }
 

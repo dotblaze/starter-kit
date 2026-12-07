@@ -36,6 +36,24 @@ public class MenusTest(StarterApp app) : IClassFixture<StarterApp>
     }
 
     [Fact]
+    public async Task Admin_sidebar_leads_to_working_sample_pages()
+    {
+        var admin = await app.Run(() => User.Factory().State(u => u.Role = Role.Admin).Create());
+        var client = app.Client().ActingAs(admin);
+        var dashboard = await client.Get("/admin");
+        foreach (var slug in new[] { "posts", "reports", "products", "product-gallery", "supplier-catalog",
+            "form-showcase", "schema-demos", "schema-wizards", "showcase-tasks" })
+        {
+            var path = $"/admin/{slug}";
+            Assert.Contains($"href=\"{path}\"", dashboard.Body);
+            (await client.Get(path)).AssertOk();
+        }
+        (await client.Get("/notifications")).AssertOk();
+        var member = await app.Run(() => User.Factory().Create());
+        (await app.Client().ActingAs(member).Get("/admin/posts/create")).AssertStatus(403);
+    }
+
+    [Fact]
     public void Unknown_menus_and_unauthenticated_users_are_denied()
     {
         Assert.False(Menus.CanAccess("users.index", null));

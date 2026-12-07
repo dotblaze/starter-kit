@@ -23,7 +23,10 @@ public class AuthTest(StarterApp app) : IClassFixture<StarterApp>
         Assert.Contains(heading, html);
         Assert.Contains("Skip to content", html);
         Assert.Contains("/build/app.css", html);
-        Assert.Contains("/build/alpine.js", html);
+        Assert.Contains("/css/ui.widgets.css?v=", html);
+        Assert.Contains("/js/ui.bundle.js?v=", html);
+        Assert.Contains("/_live/live.js?v=", html);
+        Assert.DoesNotContain("/build/alpine.js", html);
         Assert.DoesNotContain("@extends", html);
         Assert.DoesNotContain("@yield", html);
     }
