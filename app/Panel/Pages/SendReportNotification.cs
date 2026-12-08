@@ -7,7 +7,7 @@ namespace StarterKit.Panel.Pages;
 /// <summary>A button on the Reports page: stores a database notification (the bell) and shows a toast.</summary>
 public sealed class SendReportNotification : LiveComponent
 {
-    public override string View => "panel/send-notification";
+    public override string View => "panel.send-notification";
 
     public async Task Send()
     {
