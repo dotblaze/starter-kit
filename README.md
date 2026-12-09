@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.8** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.9** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -88,7 +88,7 @@ dotnet add tests/StarterKit.Tests/StarterKit.Tests.csproj package DotBlaze.Testi
 
 These commands update the package references and restore dependencies. For a generated application, replace `StarterKit` with your project name. If you use additional DotBlaze packages, update them to the matching release as well.
 
-When upgrading an existing application to 1.4.5, run `dotnet run -- ui component install` to publish the UI bundles and widget stylesheet. Merge any local edits to `resources/css/ui.css` and rebuild with `npm run build`.
+Refresh existing UI assets with `dotnet run -- vendor:publish --package=DotBlaze.UI --tag=ui-assets --force`, then rebuild with `npm run build`. Back up local stylesheet changes first and merge them afterward: publishing overwrites `resources/css/ui.css`, `wwwroot/css/ui.widgets.css`, and both UI JavaScript bundles. `ui component install` preserves existing files and does not refresh them.
 
 ### 3. Upgrade the global CLI (optional)
 
