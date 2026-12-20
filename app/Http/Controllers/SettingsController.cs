@@ -7,8 +7,6 @@ namespace StarterKit.Controllers;
 public class SettingsController : BaseController
 {
     public IActionResult Profile() => View("settings/Profile", Auth.User<User>()!);
-    public IActionResult Password() => View("settings/Password");
-    public IActionResult Appearance() => View("settings/Appearance");
 
     public async Task<IActionResult> UpdateProfile(UpdateProfileRequest request)
     {

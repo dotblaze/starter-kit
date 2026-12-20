@@ -9,12 +9,12 @@ public static class AuthRoutes
     {
         Route.Middleware("guest").Group(() =>
         {
-            Route.Get<AuthController>("/login", c => c.ShowLogin).Name("login");
+            Route.View("/login", "auth/Login").Name("login");
             Route.Post<AuthController>("/login", c => c.Login);
-            Route.Get<AuthController>("/register", c => c.ShowRegister).Name("register");
+            Route.View("/register", "auth/Register").Name("register");
             Route.Post<AuthController>("/register", c => c.Register);
 
-            Route.Get<PasswordResetController>("/forgot-password", c => c.Forgot).Name("password.request");
+            Route.View("/forgot-password", "auth/ForgotPassword").Name("password.request");
             Route.Post<PasswordResetController>("/forgot-password", c => c.SendLink).Name("password.email");
             Route.Get<PasswordResetController>("/reset-password/{token}", c => c.Show).Name("password.reset");
             Route.Post<PasswordResetController>("/reset-password", c => c.Store).Name("password.store");
@@ -33,7 +33,7 @@ public static class AuthRoutes
             Route.Get<EmailVerificationController>("/verify-email/{id}/{hash}", c => c.Verify).Name("verification.verify").Middleware("signed", "throttle:6,1");
             Route.Post<EmailVerificationController>("/email/verification-notification", c => c.Send).Name("verification.send").Middleware("throttle:6,1");
 
-            Route.Get<ConfirmablePasswordController>("/confirm-password", c => c.Show).Name("password.confirm");
+            Route.View("/confirm-password", "auth/ConfirmPassword").Name("password.confirm");
             Route.Post<ConfirmablePasswordController>("/confirm-password", c => c.Store).Middleware("throttle:6,1");
 
             Route.Post<AuthController>("/logout", c => c.Logout).Name("logout");

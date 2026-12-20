@@ -12,8 +12,6 @@ public class AuthController : BaseController
     // Failed logins allowed per email and IP address before the form is locked for a minute.
     const int MaxAttempts = 5;
 
-    public IActionResult ShowLogin() => View("Login");
-
     public async Task<IActionResult> Login(LoginRequest request)
     {
         var key = $"login:{request.Email.ToLowerInvariant()}|{HttpContext.Connection.RemoteIpAddress}";
@@ -41,8 +39,6 @@ public class AuthController : BaseController
         await Auth.Login(user, request.Remember);
         return Intended(Home);
     }
-
-    public IActionResult ShowRegister() => View("Register");
 
     public async Task<IActionResult> Register(RegisterRequest request)
     {

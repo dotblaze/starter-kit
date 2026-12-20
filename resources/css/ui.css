@@ -725,6 +725,9 @@
     /* Popover */
     .ui-popover { box-sizing: border-box; margin: auto; max-width: min(24rem, calc(100% - 2rem)); padding: 1rem; border: 0; border-radius: var(--ui-radius); background: var(--ui-popover); color: var(--ui-text); box-shadow: var(--ui-shadow-lg), 0 0 0 1px var(--ui-card-ring); font-size: .875rem; line-height: 1.5rem; }
     .ui-popover p { color: var(--ui-muted); }
+    @supports (position-area: bottom span-right) {
+        .ui-popover { inset: auto; margin: .5rem 0; position-area: bottom span-right; align-self: start; justify-self: start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+    }
 
     /* Tooltip (dark gray-950, text-xs) */
     .ui-tooltip { position: relative; display: inline-block; }

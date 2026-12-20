@@ -9,7 +9,7 @@ public static class Web
     {
         Route.Get<HomeController>("/", c => c.Index).Name("home").Middleware("request-id");
         Route.Get<DashboardController>("/dashboard", c => c.Index).Name("dashboard").Middleware("auth", "verified", "menu:dashboard");
-        Route.Get<TodoController>("/todos", c => c.Index).Name("todos.index").Middleware("auth", "menu:todos.index");
+        Route.View("/todos", "todos/Index").Name("todos.index").Middleware("auth", "menu:todos.index");
         Route.Middleware("auth", "verified", "menu:users.index").Group(() =>
         {
             Route.Get<UsersController>("/users", c => c.Index).Name("users.index");
@@ -22,14 +22,14 @@ public static class Web
         });
         Route.Middleware("auth").Group(() =>
         {
-            Route.Get<NotificationController>("/notifications", c => c.Index).Name("notifications.index");
+            Route.View("/notifications", "notification/Index").Name("notifications.index");
             Route.Post<NotificationController>("/notifications/read", c => c.MarkAllRead).Name("notifications.read");
             Route.Get<SettingsController>("/settings/profile", c => c.Profile).Name("profile.edit");
             Route.Patch<SettingsController>("/settings/profile", c => c.UpdateProfile).Name("profile.update");
             Route.Delete<SettingsController>("/settings/profile", c => c.Destroy).Name("profile.destroy").Middleware("throttle:6,1");
-            Route.Get<SettingsController>("/settings/password", c => c.Password).Name("password.edit");
+            Route.View("/settings/password", "settings/Password").Name("password.edit");
             Route.Put<SettingsController>("/settings/password", c => c.UpdatePassword).Name("password.update").Middleware("throttle:6,1");
-            Route.Get<SettingsController>("/settings/appearance", c => c.Appearance).Name("appearance.edit");
+            Route.View("/settings/appearance", "settings/Appearance").Name("appearance.edit");
         });
     }
 }

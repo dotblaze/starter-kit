@@ -1,6 +1,6 @@
 # DotBlaze Blade Starter Kit
 
-A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.9** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
+A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.5.0** application with **Blade views, Tailwind CSS, and Alpine.js**, running on ASP.NET Core and .NET 10.
 
 ## Included
 
@@ -13,7 +13,7 @@ A ready-to-customize [DotBlaze](https://dotblaze.github.io) **1.4.9** applicatio
 - CSRF protection, server-side validation, and login/verification throttling.
 - SQLite migrations, HTTP integration tests, and GitHub Actions CI.
 
-The authentication code comes from DotBlaze's `make:auth` scaffold. You own the controllers and views, so you can customize them directly.
+The authentication code is based on DotBlaze's `make:auth` scaffold. Pages that only render a Blade view use `Route.View` in `routes/auth.cs` and `routes/web.cs`. Controllers handle form submissions and pages that need request-specific data or redirects.
 
 ## Requirements
 
@@ -83,6 +83,9 @@ Press **Ctrl+C** in the terminal running `dotblaze serve` or `dotnet run`. Stop 
 
 ```shell
 dotnet add StarterKit.csproj package DotBlaze
+dotnet add StarterKit.csproj package DotBlaze.Icon
+dotnet add StarterKit.csproj package DotBlaze.Panel
+dotnet add StarterKit.csproj package DotBlaze.UI
 dotnet add tests/StarterKit.Tests/StarterKit.Tests.csproj package DotBlaze.Testing
 ```
 

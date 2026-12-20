@@ -6,8 +6,6 @@ namespace StarterKit.Controllers;
 /// <summary>Forgot password: email a reset link, then choose a new password.</summary>
 public class PasswordResetController : BaseController
 {
-    public IActionResult Forgot() => View("auth/ForgotPassword");
-
     public async Task<IActionResult> SendLink(ForgotPasswordRequest request)
     {
         var status = await Password.SendResetLink(new { request.Email });
